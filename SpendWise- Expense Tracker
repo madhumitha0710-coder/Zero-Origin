@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendWise — Monthly Expense Tracker</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#6b7280;--line:#e7eaf0;--primary:#3157d5;--primary2:#eef2ff;--green:#15803d;--greenbg:#ecfdf3;--amber:#b45309;--amberbg:#fff7ed;--red:#b91c1c;--redbg:#fef2f2;--shadow:0 8px 30px #1720330d;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#101828;color:#fff;padding:24px 16px;position:fixed;inset:0 auto 0 0;z-index:5}.brand{font-size:22px;font-weight:800;padding:8px 12px 24px}.brand span{color:#7c9cff}
+.nav{display:grid;gap:5px}.nav button{background:transparent;color:#aeb8cb;text-align:left;padding:12px 14px;border-radius:11px;font-weight:600}.nav button:hover,.nav button.active{background:#ffffff12;color:#fff}.sidebar .tip{position:absolute;left:16px;right:16px;bottom:20px;background:#ffffff0d;border:1px solid #ffffff12;padding:14px;border-radius:14px;font-size:12px;color:#b9c2d4}
+.main{margin-left:250px;width:calc(100% - 250px);padding:26px;max-width:1600px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.top h1{margin:0;font-size:27px}.top p{margin:5px 0 0;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{padding:10px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-weight:700;color:var(--text)}.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn.danger{color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:var(--shadow)}.stat .label{color:var(--muted);font-size:13px;font-weight:700}.stat .value{font-size:29px;font-weight:800;margin:9px 0 3px}.sub{font-size:12px;color:var(--muted)}.positive{color:var(--green)}.warning{color:var(--amber)}.negative{color:var(--red)}
+.two{grid-template-columns:1.4fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}.page{display:none}.page.active{display:block}
+.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:var(--primary);border-radius:20px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.list{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff}.item .title{font-weight:750}.meta{color:var(--muted);font-size:12px;margin-top:4px}.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800}.pill.green{background:var(--greenbg);color:var(--green)}.pill.amber{background:var(--amberbg);color:var(--amber)}.pill.red{background:var(--redbg);color:var(--red)}.pill.blue{background:var(--primary2);color:var(--primary)}
+.chart{height:235px;display:flex;align-items:end;gap:10px;padding:22px 8px 28px;border-top:1px solid var(--line)}.barwrap{flex:1;height:100%;display:flex;align-items:end;justify-content:center;position:relative}.bar{width:75%;max-width:40px;background:linear-gradient(#5876e4,#3157d5);border-radius:7px 7px 2px 2px;min-height:5px}.barwrap small{position:absolute;bottom:-22px;color:var(--muted);font-size:10px}.barwrap b{position:absolute;top:-2px;font-size:9px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid #dfe3eb;border-radius:10px;outline:none;background:#fff}.field input:focus,.field select:focus{border-color:#8197ed;box-shadow:0 0 0 3px #3157d512}.full{grid-column:1/-1}.empty{padding:28px;text-align:center;color:var(--muted)}
+.modal{display:none;position:fixed;inset:0;background:#10182866;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalbox{background:#fff;border-radius:18px;width:min(600px,100%);max-height:90vh;overflow:auto;padding:22px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h3{margin:0}.x{background:#f2f4f7;border-radius:50%;width:32px;height:32px}.result{margin-top:16px;padding:16px;border-radius:14px}.result.green{background:var(--greenbg);color:var(--green)}.result.amber{background:var(--amberbg);color:var(--amber)}.result.red{background:var(--redbg);color:var(--red)}
+.kpi{font-size:35px;font-weight:850}.mini{font-size:12px;color:var(--muted)}.insight{padding:13px;border-left:4px solid var(--primary);background:#f8faff;border-radius:9px;margin-bottom:9px}.toggle{display:flex;align-items:center;gap:8px;font-size:13px}
+.profile-options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.profile-option{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;text-align:left;transition:.15s}.profile-option:hover{border-color:#8197ed}
+
+.afford-result{
+  border-radius:14px;
+  padding:16px;
+  border:1px solid var(--line);
+}
+.afford-result.wait{
+  background:#fff8e7;
+  border-color:#e6b94a;
+}
+.afford-result.ok{
+  background:#eefbf3;
+  border-color:#67b57a;
+}
+.afford-result strong{
+  font-size:18px;
+}
+.afford-result .amount{
+  font-size:24px;
+  font-weight:800;
+  margin:6px 0 10px;
+}
+
+.dashboard-profile-card{
+  border:1px solid var(--line);
+}
+.dashboard-profile-value{
+  font-size:22px;
+  font-weight:800;
+  margin-top:4px;
+}
+.profile-check{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:38px;
+  height:38px;
+  padding:0 10px;
+  border-radius:12px;
+  background:var(--soft);
+  color:var(--muted);
+  font-weight:800;
+}
+.dashboard-profile-card.has-selection{
+  border-color:#2563eb;
+  background:#f8fbff;
+}
+.dashboard-profile-card.has-selection .profile-check{
+  background:#2563eb;
+  color:#fff;
+}
+
+.profile-option.selected{border-color:var(--primary);background:var(--primary2);box-shadow:0 0 0 3px #3157d512;transform:translateY(-1px)}
+.profile-option:focus-visible{outline:3px solid #3157d544;outline-offset:2px}
+.profile-option.selected::after{content:'✓';float:right;color:var(--primary);font-weight:900;font-size:18px}.profile-option b{display:block}.profile-option span{font-size:11px;color:var(--muted)}.recommendation{margin-top:14px;padding:14px;border-radius:12px;background:#f8faff;border:1px solid #dbe4ff}.editable-note{font-size:12px;color:var(--muted);margin-top:8px}@media(max-width:700px){.profile-options{grid-template-columns:1fr 1fr}}
+
+.health-score-wrap{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}.health-score-number{font-size:38px;font-weight:900;line-height:1}.health-score-status{margin-top:5px;font-weight:800}.health-score-bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}.health-score-bar i{display:block;height:100%;width:0%;border-radius:999px;background:var(--primary);transition:width .25s ease}.health-reasons{display:grid;gap:8px;margin-top:12px}.health-reason{padding:9px 11px;border-radius:10px;background:var(--soft,#f8faff);font-size:13px}.health-reason.positive{background:var(--greenbg)}.health-reason.negative{background:var(--redbg)}.smart-alerts{display:grid;gap:9px}.smart-alert{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:11px;border:1px solid var(--line)}.smart-alert .icon{font-size:18px}.smart-alert .amount{font-weight:800;margin-left:auto;white-space:nowrap}.smart-alert.red{background:var(--redbg);border-color:#fecaca}.smart-alert.amber{background:var(--amberbg);border-color:#fed7aa}.smart-alert.blue{background:#eff6ff;border-color:#bfdbfe}.smart-alert.green{background:var(--greenbg);border-color:#bbf7d0}
+.toast{position:fixed;right:20px;bottom:20px;background:#101828;color:#fff;padding:12px 15px;border-radius:10px;display:none;z-index:30;box-shadow:var(--shadow)}.toast.show{display:block}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}@media(max-width:700px){.sidebar{width:68px;padding:18px 8px}.brand{font-size:0;text-align:center}.brand:first-letter{font-size:22px}.nav button{font-size:0;text-align:center}.nav button::first-letter{font-size:19px}.sidebar .tip{display:none}.main{margin-left:68px;width:calc(100% - 68px);padding:16px}.top{align-items:flex-start;gap:12px;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.stat .value{font-size:22px}}
+
+.sim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.sim-kpi{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}.sim-kpi .label{font-size:11px;color:var(--muted);font-weight:800}.sim-kpi .value{font-size:24px;font-weight:900;margin-top:6px}.sim-chart{height:250px;display:flex;align-items:end;gap:10px;padding:20px 8px 32px;border-top:1px solid var(--line)}.sim-barwrap{flex:1;height:100%;display:flex;align-items:end;justify-content:center;position:relative;min-width:35px}.sim-bar{width:70%;max-width:48px;background:linear-gradient(#5876e4,#3157d5);border-radius:7px 7px 2px 2px;min-height:5px}.sim-barwrap small{position:absolute;bottom:-24px;color:var(--muted);font-size:10px}.sim-barwrap b{position:absolute;top:-4px;font-size:9px;color:var(--muted);white-space:nowrap}.risk-result{border-radius:14px;padding:16px;border:1px solid var(--line)}.risk-result.low{background:var(--greenbg);border-color:#bbf7d0;color:var(--green)}.risk-result.medium{background:var(--amberbg);border-color:#fed7aa;color:var(--amber)}.risk-result.high{background:var(--redbg);border-color:#fecaca;color:var(--red)}.risk-result strong{font-size:18px}.risk-reason{margin-top:8px;color:var(--text);font-size:13px}@media(max-width:1000px){.sim-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.sim-grid{grid-template-columns:1fr 1fr}}
+
+.savings-challenge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.challenge-kpi{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}.challenge-kpi .label{font-size:11px;color:var(--muted);font-weight:800}.challenge-kpi .value{font-size:22px;font-weight:900;margin-top:6px}.pattern-chart{height:250px;display:flex;align-items:end;gap:9px;padding:22px 8px 30px;border-top:1px solid var(--line)}.pattern-barwrap{flex:1;height:100%;display:flex;align-items:end;justify-content:center;position:relative;min-width:34px}.pattern-bar{width:72%;max-width:48px;background:linear-gradient(#5876e4,#3157d5);border-radius:7px 7px 2px 2px;min-height:4px}.pattern-barwrap small{position:absolute;bottom:-22px;color:var(--muted);font-size:10px}.pattern-barwrap b{position:absolute;top:-3px;font-size:9px;color:var(--muted);white-space:nowrap}.pattern-list{display:grid;gap:9px}.pattern-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.trend-up{color:var(--red)}.trend-down{color:var(--green)}@media(max-width:1000px){.savings-challenge-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.savings-challenge-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">Spend<span>Wise</span></div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">🏠 Dashboard</button>
+    <button data-page="expenses">💸 Expenses</button>
+    <button data-page="plans">🔄 Plans</button>
+    <button data-page="calendar">📅 Future Plan</button>
+    <button data-page="goals">🎯 Savings Goals</button>
+    <button data-page="wishlist">🛍 Wishlist</button>
+    <button data-page="afford">🧮 Can I Afford?</button>
+    <button data-page="simulator">🔮 Future Simulator</button>
+    <button data-page="challenge">💰 Savings Challenge</button>
+    <button data-page="patterns">📊 Expense Patterns</button>
+    <button data-page="insights">📈 Insights</button>
+    <button data-page="profile">👤 Profile</button>
+    <button data-page="settings">⚙️ Settings</button>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div><h1 id="pageTitle">Financial Dashboard</h1><p id="pageSub">Start each month with a fixed amount and track every expense against it.</p></div>
+    <div class="actions">
+      <button class="btn">+ Expense</button>
+      <button class="btn primary">Can I Afford?</button>
+    </div>
+  </div>
+
+  <section id="dashboard" class="page active">
+    <div class="card" style="margin-bottom:16px"><div class="row"><div><b id="currentMonthLabel">Current month</b><div class="mini">Your monthly starting amount is the base; recorded expenses reduce the remaining amount.</div></div><span class="pill blue">Expense tracker</span></div></div>
+    <div class="card dashboard-profile-card" style="margin-bottom:16px">
+      <div class="row">
+        <div>
+          <div class="label">SELECTED PROFILE</div>
+          <div class="dashboard-profile-value" id="dashboardLifestyle">Not selected</div>
+          <div class="mini" id="dashboardLifestyleSub">Choose a lifestyle in Profile to personalize your dashboard.</div>
+        </div>
+        <span class="profile-check" id="dashboardLifestyleCheck">—</span>
+      </div>
+    </div>
+    <div class="grid stats">
+      <div class="card stat"><div class="label">MONTHLY STARTING AMOUNT</div><div class="value" id="monthlyStartAmount">₹0</div><div class="sub">starting point for this month</div></div>
+      <div class="card stat"><div class="label">REMAINING THIS MONTH</div><div class="value" id="remainingAmount">₹0</div><div class="sub">starting amount − expenses − savings</div></div>
+      <div class="card stat"><div class="label">SAFE TO SPEND</div><div class="value" id="safeSpend">₹0</div><div class="sub" id="safeSub">after commitments</div></div>
+      <div class="card stat"><div class="label">MONTHLY SPENDING</div><div class="value" id="monthSpend">₹0</div><div class="sub" id="budgetSub">budget ₹0</div></div>
+      <div class="card stat"><div class="label">RESERVED SAVINGS</div><div class="value" id="savedAmount">₹0</div><div class="sub">this month</div></div>
+      <div class="card stat"><div class="label">UPCOMING 30 DAYS</div><div class="value" id="upcomingAmount">₹0</div><div class="sub">next 30 calendar days • planned + recurring</div></div>
+    </div>
+    <div class="grid two section">
+      <div class="card">
+        <div class="row"><h2>Financial Health Score</h2><span class="pill blue" id="healthScoreStatus">Good</span></div>
+        <div class="health-score-wrap" style="margin-top:14px">
+          <div><div class="health-score-number"><span id="healthScoreValue">0</span><span style="font-size:20px">/100</span></div><div class="health-score-status" id="healthScoreLabel">Critical</div></div>
+          <div><div class="health-score-bar"><i id="healthScoreBar"></i></div><div class="mini" id="healthScoreSummary" style="margin-top:9px">Calculated from your current financial data.</div></div>
+        </div>
+        <div id="healthScoreReasons" class="health-reasons"></div>
+      </div>
+      <div class="card"><div class="row"><h2>Smart Alerts</h2><span class="pill blue" id="smartAlertCount">0</span></div><div id="smartAlerts" class="smart-alerts" style="margin-top:12px"></div></div>
+    </div>
+    <div class="grid two section">
+      <div class="card"><div class="row"><h2>Spending overview</h2><span class="pill blue" id="spendPace">On track</span></div><div id="chart" class="chart"></div></div>
+      <div class="card"><h2>Upcoming commitments</h2><div id="upcomingList" class="list"></div></div>
+    </div>
+    <div class="grid two section">
+      <div class="card"><h2>Budget progress</h2><div class="row"><b id="budgetText">₹0 / ₹0</b><span id="budgetPct">0%</span></div><div class="progress" style="margin-top:10px"><i id="budgetBar" style="width:0%"></i></div><p class="mini" id="budgetWarning" style="margin-top:12px"></p></div>
+      <div class="card"><h2>Financial alerts</h2><div id="alerts"></div></div>
+    </div>
+  </section>
+
+  <section id="expenses" class="page">
+    <div class="card">
+      <div class="row"><h2>Expenses & Income</h2><button class="btn primary">+ Add transaction</button></div>
+      <div style="overflow:auto"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="plans" class="page">
+    <div class="grid two">
+      <div class="card"><div class="row"><h2>Recurring expenses</h2><button class="btn primary">+ Add</button></div><div id="recurringList" class="list"></div></div>
+      <div class="card"><h2>Monthly expense plan</h2><p class="mini">Set the amount you start the month with. Every recorded expense is deducted from this amount.</p><div class="formgrid">
+        <div class="field full"><label>Monthly starting amount</label><input id="monthlyStarting" type="number" min="0" step="1" placeholder="e.g. 25000"></div>
+        <div class="field"><label>Monthly savings reservation</label><input id="saveReserve" type="number" min="0"></div>
+        <div class="field"><label>Minimum safety buffer</label><input id="buffer" type="number" min="0"></div>
+        <div class="field full"><label>Monthly budget</label><input id="budget" type="number" min="0" readonly></div>
+      </div><button type="button" id="savePlanBtn" class="btn primary" style="margin-top:12px">Save plan</button><span id="savePlanStatus" class="mini" style="margin-left:10px;font-weight:700"></span><p class="mini" style="margin-top:8px">Your amount is saved in this browser and will remain after refreshing the page.</p></div>
+    </div>
+  </section>
+
+  <section id="calendar" class="page"><div class="card"><div class="row"><h2>Future expenses</h2><button class="btn primary">+ Plan expense</button></div><div id="plannedList" class="list"></div></div></section>
+
+  <section id="goals" class="page"><div class="card"><div class="row"><h2>Savings goals</h2><button class="btn primary">+ Create goal</button></div><div id="goalList" class="list"></div></div></section>
+
+  <section id="wishlist" class="page"><div class="card"><div class="row"><h2>Wishlist</h2><button class="btn primary">+ Add item</button></div><div id="wishList" class="list"></div></div></section>
+
+  <section id="afford" class="page">
+  <div class="grid two">
+    <div class="card">
+      <h2>Can I Afford This?</h2>
+      <p class="mini">Check whether an extra purchase fits within your currently safe discretionary amount. Planned expenses and protected savings are kept safe.</p>
+      <div class="formgrid" style="margin-top:14px">
+        <div class="field full">
+          <label>Product / Purchase</label>
+          <input id="mAffName" placeholder="e.g. Headphones">
+        </div>
+        <div class="field">
+          <label>Purchase Amount</label>
+          <input id="mAffAmount" type="number" min="0" step="1" placeholder="350">
+        </div>
+      </div>
+      <button id="checkAffordBtn" class="btn primary" style="margin-top:14px">Check Affordability</button>
+      <div id="mAffResult" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Current Money Position</h2>
+      <div class="row"><span>Monthly Money</span><b id="affMonthlyMoney">₹0</b></div>
+      <div class="row" style="margin-top:8px"><span>Protected Savings</span><b id="affSavings">₹0</b></div>
+      <div class="row" style="margin-top:8px"><span>Planned Expenses</span><b id="affPlanned">₹0</b></div>
+      <div class="row" style="margin-top:8px"><span>Existing Extra Expenses</span><b id="affExtra">₹0</b></div>
+      <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <span><b>Safe-to-Spend</b></span><b id="affSafeSpend">₹0</b>
+      </div>
+      <div class="mini" style="margin-top:10px">Safe-to-spend = monthly money − protected savings − planned expenses − existing extra expenses.</div>
+    </div>
+  </div>
+</section>
+<section id="simulator" class="page">
+  <div class="grid two">
+    <div class="card">
+      <div class="row"><h2>Future Financial Simulator</h2><span class="pill blue">What-if forecast</span></div>
+      <p class="mini">Uses your existing income, expenses, savings reservation, goals, and upcoming profile-specific commitments. This forecast never changes your real data.</p>
+      <div class="formgrid" style="margin-top:14px">
+        <div class="field"><label>Forecast period</label><select id="simMonths"><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div>
+      </div>
+      <div class="sim-grid" style="margin-top:14px">
+        <div class="sim-kpi"><div class="label">CURRENT SAVINGS</div><div class="value" id="simCurrentSavings">₹0</div></div>
+        <div class="sim-kpi"><div class="label">EXPECTED MONTHLY SAVINGS</div><div class="value" id="simMonthlySavings">₹0</div></div>
+        <div class="sim-kpi"><div class="label">PREDICTED FUTURE SAVINGS</div><div class="value" id="simFutureSavings">₹0</div></div>
+        <div class="sim-kpi"><div class="label">UPCOMING IMPACT</div><div class="value" id="simUpcomingImpact">₹0</div></div>
+      </div>
+    </div>
+    <div class="card"><h2>Forecast result</h2><div id="simMessage" class="insight" style="margin-top:12px"></div><div class="mini">Expected savings are based on recent spending patterns and your current monthly plan. Planned/recurring expenses are reserved in the forecast.</div></div>
+  </div>
+  <div class="card section"><div class="row"><h2>Month-by-month savings forecast</h2><span class="pill blue" id="simForecastLabel">3 months</span></div><div id="simChart" class="sim-chart" style="margin-top:10px"></div></div>
+
+  <div class="grid two section">
+    <div class="card">
+      <div class="row"><h2>Impulse Purchase Detector</h2><span class="pill blue">Behavior check</span></div>
+      <p class="mini">Different from Can I Afford?: this checks whether a purchase may be unnecessary or impulsive, not just whether you have enough money.</p>
+      <div class="formgrid" style="margin-top:14px">
+        <div class="field"><label>Amount</label><input id="impAmount" type="number" min="0" step="1" placeholder="e.g. 2500"></div>
+        <div class="field"><label>Category</label><select id="impCategory"><option>Food</option><option>Shopping</option><option>Entertainment</option><option>Transport</option><option>Bills</option><option>Health</option><option>Education</option><option>Other</option></select></div>
+        <div class="field"><label>Need or Want</label><select id="impNeed"><option value="Need">Need</option><option value="Want">Want</option></select></div>
+        <div class="field"><label>Planned or Unplanned</label><select id="impPlanned"><option value="Planned">Planned</option><option value="Unplanned">Unplanned</option></select></div>
+      </div>
+      <button id="impCheckBtn" class="btn primary" style="margin-top:14px">Check Impulse Risk</button>
+      <div id="impResult" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h2>Risk factors used</h2><div id="impFactors" class="list" style="margin-top:12px"></div></div>
+  </div>
+</section>
+<section id="challenge" class="page">
+  <div class="grid two">
+    <div class="card">
+      <div class="row"><h2>Savings Challenge</h2><span class="pill blue">Goal tracker</span></div>
+      <p class="mini">Set a target and time period. Your saved amount updates from the app's real savings data after the challenge starts.</p>
+      <div class="formgrid" style="margin-top:14px">
+        <div class="field"><label>Savings target</label><input id="challengeTarget" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="10000"></div>
+        <div class="field"><label>Time period</label><input id="challengePeriod" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="30"></div>
+        <div class="field"><label>Period unit</label><select id="challengeUnit"><option value="days">Days</option><option value="weeks">Weeks</option></select></div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button id="challengeStartBtn" class="btn primary">Start / Update Challenge</button>
+        <button id="challengeAddSavingsBtn" class="btn" type="button">+ Add Savings</button>
+      </div>
+      <span id="challengeStatus" class="mini" style="margin-left:10px;font-weight:700"></span>
+    </div>
+    <div class="card"><h2>Challenge Progress</h2><div id="challengeMessage" class="insight" style="margin-top:12px"></div><div class="progress" style="margin-top:12px;height:12px"><i id="challengeBar" style="width:0%"></i></div><div class="mini" id="challengeProgressText" style="margin-top:8px"></div></div>
+  </div>
+  <div class="card section">
+    <div class="savings-challenge-grid">
+      <div class="challenge-kpi"><div class="label">TARGET AMOUNT</div><div class="value" id="challengeTargetView">₹0</div></div>
+      <div class="challenge-kpi"><div class="label">SAVED AMOUNT</div><div class="value" id="challengeSavedView">₹0</div></div>
+      <div class="challenge-kpi"><div class="label">REMAINING</div><div class="value" id="challengeRemainingView">₹0</div></div>
+      <div class="challenge-kpi"><div class="label">PROGRESS</div><div class="value" id="challengePctView">0%</div></div>
+      <div class="challenge-kpi"><div class="label">DAILY TARGET</div><div class="value" id="challengeDailyView">₹0</div></div>
+      <div class="challenge-kpi"><div class="label">WEEKLY TARGET</div><div class="value" id="challengeWeeklyView">₹0</div></div>
+      <div class="challenge-kpi"><div class="label">STARTING SAVINGS</div><div class="value" id="challengeStartSavingsView">₹0</div></div>
+      <div class="challenge-kpi"><div class="label">CURRENT SAVINGS</div><div class="value" id="challengeCurrentSavingsView">₹0</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="patterns" class="page">
+  <div class="grid two">
+    <div class="card"><div class="row"><h2>Expense Pattern Analyzer</h2><span class="pill blue">Real spending data</span></div><p class="mini">Compares your current month with the previous month and highlights recurring, optional, and unusual spending patterns.</p><div id="patternStats" class="pattern-list" style="margin-top:14px"></div></div>
+    <div class="card"><h2>Monthly Expense Comparison</h2><div id="patternChart" class="pattern-chart" style="margin-top:12px"></div><div class="mini" style="margin-top:8px">Current month vs previous month, using recorded expense transactions.</div></div>
+  </div>
+  <div class="card section"><h2>Suggestions</h2><div id="patternSuggestions" class="pattern-list" style="margin-top:12px"></div></div>
+</section>
+
+<section id="insights" class="page"><div class="grid two"><div class="card"><h2>Spending behavior</h2><div id="categoryInsights"></div></div><div class="card"><h2>Financial discipline</h2><div id="discipline"></div></div></div><div class="card section"><h2>Smart observations</h2><div id="smartInsights"></div></div></section>
+
+  <section id="profile" class="page"><div class="grid two">
+    <div class="card"><h2>Profile Setup</h2><p class="mini">Choose the lifestyle category that best describes you. It helps SpendWise tailor suggestions and budget starting points. <b>Commitments are kept separately for each saved profile.</b></p>
+      <div class="profile-options">
+        <button type="button" class="profile-option" data-lifestyle="Student"><b>Student</b><span>Education, transport, food</span></button>
+        <button type="button" class="profile-option" data-lifestyle="Homemaker"><b>Homemaker</b><span>Household and family spending</span></button>
+        <button type="button" class="profile-option" data-lifestyle="Employee"><b>Employee</b><span>Salary, bills, savings</span></button>
+        <button type="button" class="profile-option" data-lifestyle="Bachelor"><b>Bachelor</b><span>Personal and social spending</span></button>
+        <button type="button" class="profile-option" data-lifestyle="Freelancer"><b>Freelancer</b><span>Variable income and reserves</span></button>
+        <button type="button" class="profile-option" data-lifestyle="Business Owner"><b>Business Owner</b><span>Variable cash flow and buffers</span></button>
+        <button type="button" class="profile-option" data-lifestyle="Other"><b>Other</b><span>Customize everything yourself</span></button>
+      </div>
+      <div class="row" style="margin-top:15px"><span class="mini">Selected lifestyle</span><b id="profileLifestyle">Not selected</b></div>
+      <button type="button" id="saveProfileBtn" class="btn primary" style="margin-top:14px">Save profile</button><span id="profileStatus" class="mini" style="margin-left:10px;font-weight:700"></span>
+    </div>
+    <div class="card"><h2>Personalized starting suggestions</h2><p class="mini">These are only starting suggestions. You can manually change your monthly amount, savings reservation, and protected amount at any time.</p>
+      <div id="profileRecommendation" class="recommendation"></div>
+      <div class="editable-note">Your selected lifestyle never locks the budget. Manual settings always take priority.</div>
+    </div>
+  </div></section>
+
+  <section id="settings" class="page"><div class="card"><h2>Settings & data</h2><p class="mini">This prototype stores data locally in your browser. Set the monthly starting amount, then record expenses against it. No account or server is required.</p><div class="actions"><button class="btn">Export JSON</button><button class="btn">Import JSON</button><button class="btn danger">Reset all data</button><input id="importFile" type="file" accept=".json" style="display:none"></div></div></section>
+</main>
+</div>
+
+<div id="expenseModal" class="modal"><div class="modalbox"><div class="modalhead"><h3>Add transaction</h3><button class="x">×</button></div><div class="formgrid">
+<div class="field"><label>Type</label><select id="txType"><option value="expense">Expense</option><option value="income">Income</option></select></div><div class="field"><label>Amount</label><input id="txAmount" type="number" min="0"></div>
+<div class="field"><label>Description</label><input id="txName"></div><div class="field"><label>Category</label><select id="txCat"><option>Food</option><option>Transport</option><option>Education</option><option>Entertainment</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Other</option></select></div>
+<div class="field"><label>Date</label><input id="txDate" type="date"></div></div><button class="btn primary" style="margin-top:14px">Save transaction</button></div></div>
+
+<div id="recurringModal" class="modal"><div class="modalbox"><div class="modalhead"><h3>Recurring expense</h3><button class="x">×</button></div><div class="formgrid">
+<div class="field"><label>Name</label><input id="rName"></div><div class="field"><label>Amount</label><input id="rAmount" type="number"></div><div class="field"><label>Frequency</label><select id="rFreq"><option>Monthly</option><option>Weekly</option><option>Yearly</option></select></div><div class="field"><label>Next date</label><input id="rDate" type="date"></div></div><button class="btn primary" style="margin-top:14px">Save plan</button></div></div>
+
+<div id="planModal" class="modal"><div class="modalbox"><div class="modalhead"><h3>Plan future expense</h3><button class="x">×</button></div><div class="formgrid">
+<div class="field"><label>Name</label><input id="pName"></div><div class="field"><label>Amount</label><input id="pAmount" type="number"></div><div class="field"><label>Date</label><input id="pDate" type="date"></div><div class="field"><label>Priority</label><select id="pPriority"><option>Essential</option><option>Important</option><option>Optional</option></select></div></div><button class="btn primary" style="margin-top:14px">Save plan</button></div></div>
+
+<div id="goalModal" class="modal"><div class="modalbox"><div class="modalhead"><h3 id="goalModalTitle">Create savings goal</h3><button class="x">×</button></div><div class="formgrid">
+<div class="field"><label>Goal name</label><input id="gName"></div><div class="field"><label>Target amount</label><input id="gTarget" type="number"></div><div class="field"><label>Current saved</label><input id="gCurrent" type="number"></div><div class="field"><label>Priority</label><select id="gPriority"><option value="High">🔴 High</option><option value="Medium" selected>🟡 Medium</option><option value="Low">🟢 Low</option></select></div><div class="field"><label>Target date</label><input id="gDate" type="date"></div></div><button id="goalModalSave" class="btn primary" style="margin-top:14px">Create goal</button></div></div>
+
+<div id="wishModal" class="modal"><div class="modalbox"><div class="modalhead"><h3>Add wishlist item</h3><button class="x">×</button></div><div class="formgrid">
+<div class="field"><label>Item</label><input id="wName"></div><div class="field"><label>Price</label><input id="wPrice" type="number"></div><div class="field"><label>Priority</label><select id="wPriority"><option>High</option><option>Medium</option><option>Low</option></select></div></div><button class="btn primary" style="margin-top:14px">Add to wishlist</button></div></div>
+
+<div id="challengeSavingsModal" class="modal"><div class="modalbox" style="width:min(420px,100%)"><div class="modalhead"><h3>Enter amount saved</h3><button class="x" type="button" aria-label="Close">×</button></div><div class="field"><label for="challengeSavingsInput">Amount saved</label><input id="challengeSavingsInput" type="number" min="0.01" step="0.01" inputmode="decimal" autocomplete="off" placeholder="e.g. 500"></div><div id="challengeSavingsError" class="mini" style="color:var(--red);margin-top:7px;min-height:16px"></div><div class="actions" style="margin-top:14px;justify-content:flex-end"><button id="challengeSavingsCancel" class="btn" type="button">Cancel</button><button id="challengeSavingsConfirm" class="btn primary" type="button">Add Savings</button></div></div></div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'spendwise_v2';
+const $ = (id) => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0,10);
+const addDays = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0,10);
+};
+
+const seed = {
+  settings: { monthlyStarting: 25000, budget: 25000, reserve: 7500, buffer: 2000, lifestyle: '' },
+  transactions: [
+    {id:1,date:today(),name:'Groceries',cat:'Food',type:'expense',amount:1250},
+    {id:2,date:today(),name:'Transport',cat:'Transport',type:'expense',amount:300},
+    {id:3,date:today(),name:'Part-time income',cat:'Other',type:'income',amount:40000}
+  ],
+  recurring: [
+    {id:4,name:'Rent',amount:8000,freq:'Monthly',date:addDays(8)},
+    {id:5,name:'Internet',amount:799,freq:'Monthly',date:addDays(5)}
+  ],
+  plans: [
+    {id:6,name:'Course fee',amount:3000,date:addDays(12),priority:'Important'},
+    {id:7,name:'Trip',amount:2500,date:addDays(20),priority:'Optional'}
+  ],
+  goals: [{id:8,name:'Laptop',target:50000,current:18000,date:addDays(85)}],
+  wishes: [
+    {id:9,name:'Headphones',price:4500,priority:'Medium'},
+    {id:10,name:'Game',price:2499,priority:'Low'}
+  ]
+};
+
+function cloneSeed(){ return JSON.parse(JSON.stringify(seed)); }
+
+let storageAvailable = true;
+let data;
+let selectedLifestyle = '';
+const UNASSIGNED_PROFILE = '__unassigned__';
+
+function activeCommitmentProfile(){
+  return data?.settings?.lifestyle || UNASSIGNED_PROFILE;
+}
+function scopeCommitments(){
+  const profile = activeCommitmentProfile();
+  return {
+    recurring: data.recurring.filter(x => (x.profile || UNASSIGNED_PROFILE) === profile),
+    plans: data.plans.filter(x => (x.profile || UNASSIGNED_PROFILE) === profile)
+  };
+}
+function ensureCommitmentProfiles(){
+  const profile = data.settings.lifestyle || '';
+  data.recurring = data.recurring.map(x => ({...x, profile: x.profile || (profile || UNASSIGNED_PROFILE)}));
+  data.plans = data.plans.map(x => ({...x, profile: x.profile || (profile || UNASSIGNED_PROFILE)}));
+}
+
+function loadData(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    data = raw ? JSON.parse(raw) : cloneSeed();
+  } catch (e) {
+    storageAvailable = false;
+    data = cloneSeed();
+  }
+
+  data = data || cloneSeed();
+  data.settings = data.settings || {};
+  if (data.settings.monthlyStarting === undefined) {
+    data.settings.monthlyStarting = Number(data.settings.budget) || 0;
+  }
+  if (data.settings.budget === undefined) data.settings.budget = data.settings.monthlyStarting;
+  if (data.settings.reserve === undefined) data.settings.reserve = 0;
+  if (data.settings.buffer === undefined) data.settings.buffer = 0;
+  if (data.settings.lifestyle === undefined) data.settings.lifestyle = '';
+  if (!data.savingsChallenge) data.savingsChallenge = {target:0, period:0, unit:'days', startSavings:0, startedAt:null, challengeSavedAmount:0, challengeAddedSavings:0};
+  const migratedLegacySavings = migrateLegacyChallengeSavings();
+  const migratedChallengeTracker = migrateExistingChallengeTracker();
+  if (migratedLegacySavings || migratedChallengeTracker) persist();
+  selectedLifestyle = data.settings.lifestyle || '';
+  if (!Array.isArray(data.transactions)) data.transactions = [];
+  if (!Array.isArray(data.recurring)) data.recurring = [];
+  if (!Array.isArray(data.plans)) data.plans = [];
+  if (!Array.isArray(data.goals)) data.goals = [];
+  data.goals = data.goals.map((g, index) => ({
+    ...g,
+    priority: ['High','Medium','Low'].includes(g.priority) ? g.priority : 'Medium',
+    createdAt: Number(g.createdAt) || Number(g.id) || (Date.now() + index),
+    completed: Boolean(g.completed || g.frozen || g.locked),
+    frozen: Boolean(g.frozen || g.completed || g.locked),
+    lockedSavings: Number.isFinite(Number(g.lockedSavings)) ? Math.max(0, Number(g.lockedSavings)) : Math.max(0, Number(g.current) || 0)
+  }));
+  if (!Array.isArray(data.wishes)) data.wishes = [];
+  ensureCommitmentProfiles();
+}
+
+function migrateLegacyChallengeSavings(){
+  const c = data.savingsChallenge;
+  if (!c || !Object.prototype.hasOwnProperty.call(c,'challengeSavedAmount') || c.challengeSavingsMigrationVersion===1) return false;
+  const legacy = Math.max(0, Number(c.challengeSavedAmount) || 0);
+  if (legacy > 0) {
+    data.settings.reserve = Math.max(0, Number(data.settings.reserve) || 0) + legacy;
+  }
+  c.challengeSavedAmount = legacy;
+  c.challengeAddedSavings = legacy;
+  c.challengeSavingsMigrationVersion=1;
+  return true;
+}
+
+function migrateExistingChallengeTracker(){
+  const c = data.savingsChallenge;
+  if (!c || !c.startedAt || Object.prototype.hasOwnProperty.call(c,'challengeSavedAmount')) return false;
+  const start = Math.max(0, Number(c.startSavings) || 0);
+  const current = Math.max(0, Number(data.settings.reserve) || 0);
+  c.challengeSavedAmount = Math.max(0, current - start);
+  c.challengeAddedSavings = c.challengeSavedAmount;
+  return true;
+}
+
+function sharedSavingsAmount(){
+  const value = Number(data.settings.reserve || 0);
+  data.settings.reserve = Number.isFinite(value) && value >= 0 ? value : 0;
+  return data.settings.reserve;
+}
+
+function availableMoney(){
+  return Math.max(0, remainingThisMonth() - sharedSavingsAmount());
+}
+
+function persist(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    const check = localStorage.getItem(KEY);
+    if (!check) throw new Error('Storage verification failed');
+    storageAvailable = true;
+    return true;
+  } catch (e) {
+    storageAvailable = false;
+    console.warn('Local storage unavailable:', e);
+    return false;
+  }
+}
+
+function save(message){
+  const ok = persist();
+  renderAll();
+  if (message) toast(ok ? message : 'Saved for this session');
+  return ok;
+}
+
+function money(n){
+  return '₹' + Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-IN');
+}
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function monthlyStartingAmount(){
+  const v = Number(data.settings.monthlyStarting);
+  data.settings.monthlyStarting = Number.isFinite(v) && v >= 0 ? v : 0;
+  return data.settings.monthlyStarting;
+}
+function monthTx(){
+  const m = today().slice(0,7);
+  return data.transactions.filter(t => String(t.date || '').startsWith(m));
+}
+function monthExpenses(){
+  return monthTx().filter(t => t.type === 'expense')
+    .reduce((a,t) => a + Number(t.amount || 0), 0);
+}
+function income(){
+  return data.transactions.filter(t => t.type === 'income')
+    .reduce((a,t) => a + Number(t.amount || 0), 0);
+}
+function expenses(){
+  return data.transactions.filter(t => t.type === 'expense')
+    .reduce((a,t) => a + Number(t.amount || 0), 0);
+}
+function balance(){ return income() - expenses(); }
+function remainingThisMonth(){ return monthlyStartingAmount() - monthExpenses(); }
+
+// Returns YYYY-MM-DD using local calendar dates (avoids UTC/time-zone drift).
+function localDateKey(d = new Date()){
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+// Get all commitments that fall in the next 30 calendar days, including
+// repeated occurrences of recurring expenses inside the window.
+function upcomingWithin30(list){
+  const start = new Date();
+  start.setHours(0,0,0,0);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 30);
+  const results = [];
+
+  list.forEach(item => {
+    if (!item || !item.date) return;
+    const first = new Date(`${item.date}T00:00:00`);
+    if (Number.isNaN(first.getTime())) return;
+    const freq = String(item.freq || '').toLowerCase();
+
+    if (!freq || freq === 'one-time') {
+      if (first >= start && first <= end) results.push({...item, projectedDate: localDateKey(first)});
+      return;
+    }
+
+    let occurrence = new Date(first);
+    let guard = 0;
+    // Bring an old recurring start date forward to its next occurrence.
+    while (occurrence < start && guard++ < 400) {
+      if (freq.includes('daily')) occurrence.setDate(occurrence.getDate() + 1);
+      else if (freq.includes('weekly')) occurrence.setDate(occurrence.getDate() + 7);
+      else if (freq.includes('biweekly')) occurrence.setDate(occurrence.getDate() + 14);
+      else if (freq.includes('year')) occurrence.setFullYear(occurrence.getFullYear() + 1);
+      else occurrence.setMonth(occurrence.getMonth() + 1);
+    }
+
+    guard = 0;
+    while (occurrence <= end && guard++ < 400) {
+      if (occurrence >= start) results.push({...item, projectedDate: localDateKey(occurrence)});
+      const next = new Date(occurrence);
+      if (freq.includes('daily')) next.setDate(next.getDate() + 1);
+      else if (freq.includes('weekly')) next.setDate(next.getDate() + 7);
+      else if (freq.includes('biweekly')) next.setDate(next.getDate() + 14);
+      else if (freq.includes('year')) next.setFullYear(next.getFullYear() + 1);
+      else next.setMonth(next.getMonth() + 1);
+      if (next.getTime() === occurrence.getTime()) break;
+      occurrence = next;
+    }
+  });
+
+  return results.sort((a,b) => new Date(a.projectedDate) - new Date(b.projectedDate));
+}
+function recurring30(){
+  return upcomingWithin30(scopeCommitments().recurring).reduce((a,x) => a + Number(x.amount || 0), 0);
+}
+function planned30(){
+  return upcomingWithin30(scopeCommitments().plans).reduce((a,x) => a + Number(x.amount || 0), 0);
+}
+function safeSpend(){
+  return Math.max(
+    0,
+    availableMoney() - recurring30() - planned30() - Number(data.settings.buffer || 0)
+  );
+}
+
+function toast(message){
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(window.__spendwiseToast);
+  window.__spendwiseToast = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function openModal(id){
+  const modal = $(id);
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.querySelectorAll('input[type="date"]').forEach(input => {
+    if (!input.value) input.value = today();
+  });
+}
+function closeModal(id){
+  const modal = $(id);
+  if (modal) modal.classList.remove('open');
+}
+
+function addTransaction(){
+  const amount = Number($('txAmount').value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    toast('Enter a valid amount');
+    $('txAmount').focus();
+    return;
+  }
+  data.transactions.push({
+    id: Date.now(),
+    type: $('txType').value,
+    amount,
+    name: $('txName').value.trim() || 'Untitled',
+    cat: $('txCat').value,
+    date: $('txDate').value || today()
+  });
+  save('Transaction saved ✓');
+  closeModal('expenseModal');
+  $('txAmount').value = '';
+  $('txName').value = '';
+}
+
+function addRecurring(){
+  const name = $('rName').value.trim();
+  const amount = Number($('rAmount').value);
+  if (!name) { toast('Enter a recurring expense name'); $('rName').focus(); return; }
+  if (!Number.isFinite(amount) || amount <= 0) { toast('Enter a valid amount'); $('rAmount').focus(); return; }
+
+  data.recurring.push({
+    id: Date.now(),
+    name,
+    amount,
+    freq: $('rFreq').value,
+    date: $('rDate').value || today(),
+    profile: activeCommitmentProfile()
+  });
+  save('Recurring expense saved ✓');
+  closeModal('recurringModal');
+  $('rName').value = '';
+  $('rAmount').value = '';
+}
+
+function addPlan(){
+  const name = $('pName').value.trim();
+  const amount = Number($('pAmount').value);
+  if (!name) { toast('Enter a plan name'); $('pName').focus(); return; }
+  if (!Number.isFinite(amount) || amount <= 0) { toast('Enter a valid amount'); $('pAmount').focus(); return; }
+
+  data.plans.push({
+    id: Date.now(),
+    name,
+    amount,
+    date: $('pDate').value || today(),
+    priority: $('pPriority').value,
+    profile: activeCommitmentProfile()
+  });
+  save('Future expense saved ✓');
+  closeModal('planModal');
+  $('pName').value = '';
+  $('pAmount').value = '';
+}
+
+function openGoalEditor(id=null){
+  const modal=$('goalModal');
+  if(!modal) return;
+  const goal=id==null ? null : data.goals.find(g=>Number(g.id)===Number(id));
+  if(goal && (goal.completed || goal.frozen)){
+    toast('Completed goal is locked');
+    return;
+  }
+  $('goalModalTitle').textContent=goal ? 'Edit savings goal' : 'Create savings goal';
+  $('goalModalSave').textContent=goal ? 'Save changes' : 'Create goal';
+  $('gName').value=goal ? String(goal.name||'') : '';
+  $('gTarget').value=goal ? String(Number(goal.target)||'') : '';
+  $('gCurrent').value=goal ? String(Math.max(0,Number(goal.current)||0)) : '';
+  $('gPriority').value=goal && ['High','Medium','Low'].includes(goal.priority) ? goal.priority : 'Medium';
+  $('gDate').value=goal && goal.date ? goal.date : today();
+  modal.dataset.editingId=goal ? String(goal.id) : '';
+  modal.classList.add('open');
+}
+
+function addGoal(){
+  const name = $('gName').value.trim();
+  const target = Number($('gTarget').value);
+  const current = Math.max(0, Number($('gCurrent').value) || 0);
+  const priority = ['High','Medium','Low'].includes($('gPriority').value) ? $('gPriority').value : 'Medium';
+  const date = $('gDate').value || addDays(90);
+  if (!name) { toast('Enter a goal name'); $('gName').focus(); return; }
+  if (!Number.isFinite(target) || target <= 0) { toast('Enter a valid target'); $('gTarget').focus(); return; }
+
+  const modal=$('goalModal');
+  const editingId=Number(modal?.dataset.editingId||0);
+  if(editingId){
+    const goal=data.goals.find(g=>Number(g.id)===editingId);
+    if(!goal){ toast('Goal not found'); return; }
+    if(goal.completed || goal.frozen){
+      toast('Completed goal is locked');
+      closeModal('goalModal');
+      if(modal) modal.dataset.editingId='';
+      return;
+    }
+    goal.name=name;
+    goal.target=target;
+    goal.current=current;
+    goal.priority=priority;
+    goal.date=date;
+    save('Savings goal updated ✓');
+  }else{
+    data.goals.push({
+      id: Date.now(), name, target, current, date, priority, createdAt: Date.now()
+    });
+    save('Savings goal created ✓');
+  }
+  closeModal('goalModal');
+  if(modal) modal.dataset.editingId='';
+  $('gName').value = '';
+  $('gTarget').value = '';
+  $('gCurrent').value = '';
+  $('gPriority').value = 'Medium';
+}
+
+function addWish(){
+  const name = $('wName').value.trim();
+  const price = Number($('wPrice').value);
+  if (!name) { toast('Enter a wishlist item'); $('wName').focus(); return; }
+  if (!Number.isFinite(price) || price <= 0) { toast('Enter a valid price'); $('wPrice').focus(); return; }
+
+  data.wishes.push({
+    id: Date.now(), name, price, priority: $('wPriority').value
+  });
+  save('Wishlist item saved ✓');
+  closeModal('wishModal');
+  $('wName').value = '';
+  $('wPrice').value = '';
+}
+
+function removeItem(collection, id){
+  if(collection==='goals'){
+    const goal=data.goals.find(x => Number(x.id)===Number(id));
+    if(goal && (goal.completed || goal.frozen)){
+      toast('Completed goal is locked');
+      return;
+    }
+  }
+  data[collection] = data[collection].filter(x => x.id !== id);
+  save('Item removed');
+}
+
+function saveSettings(){
+  const startingInput = $('monthlyStarting');
+  const reserveInput = $('saveReserve');
+  const bufferInput = $('buffer');
+
+  if (!startingInput || !reserveInput || !bufferInput) {
+    toast('Plan form is unavailable');
+    return false;
+  }
+
+  const raw = startingInput.value.trim();
+  const value = Number(raw);
+
+  if (raw === '' || !Number.isFinite(value) || value < 0) {
+    toast('Enter a valid monthly starting amount');
+    startingInput.focus();
+    return false;
+  }
+
+  data.settings.monthlyStarting = value;
+  data.settings.budget = value;
+  data.settings.reserve = Math.max(0, Number(reserveInput.value) || 0);
+  data.settings.buffer = Math.max(0, Number(bufferInput.value) || 0);
+
+  const saved = persist();
+  renderAll();
+
+  const status = $('savePlanStatus');
+  if (status) {
+    status.textContent = saved ? 'Saved ✓' : 'Saved for this session ✓';
+    status.style.color = saved ? 'var(--green)' : 'var(--amber)';
+  }
+
+  toast(saved ? 'Monthly plan saved ✓' : 'Monthly plan saved for this session ✓');
+  return true;
+}
+
+function affordability(amount){
+  const safe = safeSpend();
+  const after = remainingThisMonth() - amount;
+  return {
+    safe,
+    after,
+    ok: after >= 0 && balance() - amount >= Number(data.settings.buffer || 0)
+  };
+}
+
+function checkAffordability(){
+  const amount = Number($('affAmount').value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    toast('Enter a valid purchase amount');
+    $('affAmount').focus();
+    return;
+  }
+  const r = affordability(amount);
+  const cls = r.ok ? 'green' : 'amber';
+  $('affResult').innerHTML =
+    `<div class="result ${cls}">
+      <div class="kpi">${r.ok ? '✓ Affordable' : '⚠ Consider delaying'}</div>
+      <p>Current safe-to-spend: <b>${money(r.safe)}</b><br>After purchase: <b>${money(r.after)}</b></p>
+      <p>${r.ok
+        ? 'This purchase fits the current discretionary amount.'
+        : 'This purchase would reduce the remaining monthly amount below the protected level.'}</p>
+    </div>`;
+  $('simResult').innerHTML = $('affResult').innerHTML;
+}
+
+function modalAfford(){
+  const amount = Number($('mAffAmount').value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    toast('Enter a valid purchase amount');
+    $('mAffAmount').focus();
+    return;
+  }
+  const r = affordability(amount);
+  $('mAffResult').innerHTML =
+    `<div class="result ${r.ok ? 'green' : 'amber'}">
+      <b>${r.ok ? '✓ Affordable now' : '⚠ Better to delay'}</b>
+      <p>Safe to spend now: ${money(r.safe)}<br>After purchase: ${money(r.after)}</p>
+    </div>`;
+}
+
+function renderDashboardProfile(){
+  const type = data.settings.lifestyle || '';
+  const card = document.querySelector('.dashboard-profile-card');
+  const value = $('dashboardLifestyle');
+  const sub = $('dashboardLifestyleSub');
+  const check = $('dashboardLifestyleCheck');
+
+  if (!value || !sub || !check) return;
+
+  value.textContent = type || 'Not selected';
+
+  if (type) {
+    sub.textContent = 'This is the lifestyle category currently saved in your profile.';
+    check.textContent = '✓';
+    if (card) card.classList.add('has-selection');
+  } else {
+    sub.textContent = 'Choose a lifestyle in Profile to personalize your dashboard.';
+    check.textContent = '—';
+    if (card) card.classList.remove('has-selection');
+  }
+}
+
+
+function getAffordabilityData(){
+  const monthlyMoney = Number(data.settings.monthlyStarting || data.settings.budget || 0);
+  const savings = sharedSavingsAmount();
+
+  // Protect future planned commitments. Include recurring expenses and future plans,
+  // but do not count items already dated in the past.
+  const todayStr = today();
+  const scoped = scopeCommitments();
+  const plannedRecurring = scoped.recurring
+    .filter(x => !x.date || x.date >= todayStr)
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const plannedFuture = scoped.plans
+    .filter(x => !x.date || x.date >= todayStr)
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const plannedExpenses = plannedRecurring + plannedFuture;
+
+  // Existing extra expenses = current-month discretionary expenses.
+  // Essential/commitment items are not treated as discretionary here.
+  const currentMonth = new Date().toISOString().slice(0,7);
+  const existingExtraExpenses = data.transactions
+    .filter(x => x.type === 'expense' && (!x.date || x.date.slice(0,7) === currentMonth))
+    .filter(x => {
+      const category = String(x.cat || '').toLowerCase();
+      return !['rent','bill','bills','utilities','loan','emi','savings'].includes(category);
+    })
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const safeToSpend = Math.max(
+    0,
+    monthlyMoney - savings - plannedExpenses - existingExtraExpenses
+  );
+
+  return {
+    monthlyMoney,
+    savings,
+    plannedExpenses,
+    existingExtraExpenses,
+    safeToSpend
+  };
+}
+
+function renderAffordability(){
+  const a = getAffordabilityData();
+
+  if ($('affMonthlyMoney')) $('affMonthlyMoney').textContent = money(a.monthlyMoney);
+  if ($('affSavings')) $('affSavings').textContent = money(a.savings);
+  if ($('affPlanned')) $('affPlanned').textContent = money(a.plannedExpenses);
+  if ($('affExtra')) $('affExtra').textContent = money(a.existingExtraExpenses);
+  if ($('affSafeSpend')) $('affSafeSpend').textContent = money(a.safeToSpend);
+
+  const result = $('mAffResult');
+  if (result && !$('mAffAmount').value) result.innerHTML = '';
+}
+
+function checkAffordability(){
+  const name = ($('mAffName').value || 'This purchase').trim();
+  const amount = Number($('mAffAmount').value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    $('mAffResult').innerHTML = '<div class="afford-result wait"><strong>Enter a valid purchase amount.</strong><div class="mini" style="margin-top:6px">Add the amount you want to check before making a decision.</div></div>';
+    return;
+  }
+
+  const a = getAffordabilityData();
+  const difference = amount - a.safeToSpend;
+
+  if (amount <= a.safeToSpend) {
+    $('mAffResult').innerHTML = `
+      <div class="afford-result ok">
+        <strong>WITHIN SAFE-TO-SPEND</strong>
+        <div class="amount">${money(a.safeToSpend - amount)} remaining</div>
+        <div>${esc(name)} at ${money(amount)} fits within your current safe discretionary amount.</div>
+        <div class="mini" style="margin-top:8px">Your planned expenses and protected savings remain reserved.</div>
+      </div>`;
+  } else {
+    $('mAffResult').innerHTML = `
+      <div class="afford-result wait">
+        <strong>WAIT</strong>
+        <div class="amount">${money(difference)} above your safe-to-spend amount</div>
+        <div>This purchase would exceed your currently safe discretionary amount.</div>
+        <div class="mini" style="margin-top:8px">
+          Your upcoming planned expenses should be protected.
+          Consider buying later in the month after your planned expenses are covered.
+        </div>
+      </div>`;
+  }
+}
+
+function calculateFinancialHealth(){
+  const budget = Number(data.settings.budget || monthlyStartingAmount() || 0);
+  const start = monthlyStartingAmount();
+  const tx = monthTx();
+  const actualExpenses = tx.filter(t => t.type === 'expense').reduce((a,t) => a + Number(t.amount || 0), 0);
+  const actualIncome = tx.filter(t => t.type === 'income').reduce((a,t) => a + Number(t.amount || 0), 0);
+  const savings = sharedSavingsAmount();
+  const planned = recurring30() + planned30();
+  const safe = safeSpend();
+  const optional = tx.filter(t => t.type === 'expense' && !['rent','bill','bills','utilities','loan','emi','savings'].includes(String(t.cat || '').toLowerCase()))
+    .reduce((a,t) => a + Number(t.amount || 0), 0);
+  const goals = data.goals || [];
+  const goalProgress = goals.length ? goals.reduce((a,g) => a + Math.min(1, Number(g.target) > 0 ? Number(g.current || 0) / Number(g.target) : 0), 0) / goals.length : 0;
+  const budgetRatio = budget > 0 ? actualExpenses / budget : 0;
+  const savingsRate = actualIncome > 0 ? savings / actualIncome : (start > 0 ? savings / start : 0);
+  const plannedVsActual = budget > 0 ? Math.max(0, 1 - Math.max(0, actualExpenses - budget) / budget) : (actualExpenses === 0 ? 1 : 0);
+  const safeFactor = start > 0 ? Math.max(0, Math.min(1, safe / start)) : (safe > 0 ? 1 : 0);
+  const discipline = budget > 0 ? Math.max(0, Math.min(1, 1 - Math.max(0, actualExpenses - budget) / budget)) : (actualExpenses === 0 ? 1 : 0);
+  const optionalRatio = start > 0 ? optional / start : 0;
+
+  const points = {
+    savings: Math.round(Math.max(0, Math.min(20, savingsRate * 20))),
+    planned: Math.round(Math.max(0, Math.min(20, plannedVsActual * 20))),
+    safe: Math.round(Math.max(0, Math.min(20, safeFactor * 20))),
+    goals: Math.round(Math.max(0, Math.min(15, goalProgress * 15))),
+    discipline: Math.round(Math.max(0, Math.min(15, discipline * 15)))
+  };
+  const overspendPenalty = budget > 0 && actualExpenses > budget ? Math.min(15, Math.round((actualExpenses - budget) / budget * 15)) : 0;
+  const optionalPenalty = Math.min(10, Math.round(optionalRatio * 10));
+  let score = Math.max(0, Math.min(100, points.savings + points.planned + points.safe + points.goals + points.discipline - overspendPenalty - optionalPenalty));
+  if (!actualIncome && !start && !actualExpenses && !savings && !planned) score = 0;
+
+  const status = score >= 80 ? 'Excellent' : score >= 60 ? 'Good' : score >= 40 ? 'Needs Attention' : 'Critical';
+  const reasons = [];
+  if (points.savings >= 10) reasons.push(['positive', `+${Math.max(1, points.savings)} for maintaining savings`]);
+  else if (savings > 0) reasons.push(['positive', `+${points.savings} for your current savings reservation`]);
+  else reasons.push(['negative', '0 for maintaining savings — no savings reservation is currently recorded']);
+  if (actualExpenses <= budget || budget === 0) reasons.push(['positive', `+${points.planned} for staying within planned spending`]);
+  else reasons.push(['negative', `-${overspendPenalty} for overspending by ${money(actualExpenses - budget)}`]);
+  if (safe > 0) reasons.push(['positive', `+${points.safe} for a positive safe-to-spend balance of ${money(safe)}`]);
+  else reasons.push(['negative', '-10 for a non-positive safe-to-spend balance']);
+  if (goals.length) reasons.push(['positive', `+${points.goals} for savings-goal progress (${Math.round(goalProgress * 100)}% average)`]);
+  if (optionalPenalty > 0) reasons.push(['negative', `-${optionalPenalty} for optional/discretionary spending of ${money(optional)}`]);
+  reasons.push(['positive', `+${points.discipline} for budget discipline`]);
+  if (planned > 0) reasons.push(['positive', `Upcoming commitments considered: ${money(planned)} in the next 30 days`]);
+
+  return {score,status,points,reasons,actualExpenses,actualIncome,savings,planned,safe,optional,budget};
+}
+
+function renderFinancialHealth(){
+  const h = calculateFinancialHealth();
+  if (!$('healthScoreValue')) return;
+  $('healthScoreValue').textContent = h.score;
+  $('healthScoreLabel').textContent = h.status;
+  $('healthScoreStatus').textContent = h.status;
+  $('healthScoreStatus').className = 'pill ' + (h.score >= 80 ? 'green' : h.score >= 60 ? 'blue' : h.score >= 40 ? 'amber' : 'red');
+  $('healthScoreBar').style.width = h.score + '%';
+  $('healthScoreSummary').textContent = `Based on savings, spending vs plan, safe-to-spend, goals, optional spending and budget discipline.`;
+  $('healthScoreReasons').innerHTML = h.reasons.map(r => `<div class="health-reason ${r[0]}">${esc(r[1])}</div>`).join('');
+}
+
+function renderSmartAlerts(){
+  const h = calculateFinancialHealth();
+  const alerts = [];
+  const budget = h.budget;
+  const spent = h.actualExpenses;
+  const upcoming = h.planned;
+  const safe = h.safe;
+  const remaining = remainingThisMonth();
+
+  if (safe <= Math.max(1000, (monthlyStartingAmount() || budget) * 0.10)) alerts.push(['red','⚠️','Low Balance','Safe-to-spend money is getting low.',safe]);
+  if (budget > 0 && spent > budget) alerts.push(['red','🚨','Over Budget',`You have exceeded your planned budget by ${money(spent - budget)}.`,spent - budget]);
+  if (upcoming > 0) alerts.push(['blue','📅','Upcoming Expense',`Money is reserved for upcoming planned or recurring expenses in the next 30 days.`,upcoming]);
+  if (h.optional > 0 && safe > 0 && h.optional >= safe * 0.35) alerts.push(['amber','🛍️','Large Purchase',`Optional spending is using a significant share of your discretionary money.`,h.optional]);
+  const goals = data.goals || [];
+  const nearGoal = goals.find(g => Number(g.target) > 0 && Number(g.current || 0) / Number(g.target) >= 0.8 && Number(g.current || 0) < Number(g.target));
+  if (nearGoal) alerts.push(['green','🎯','Goal Reminder',`${nearGoal.name} is ${Math.round(Number(nearGoal.current || 0) / Number(nearGoal.target) * 100)}% complete.`,Math.max(0,Number(nearGoal.target)-Number(nearGoal.current || 0))]);
+  const ex = monthTx().filter(t => t.type === 'expense');
+  const byCat = {};
+  ex.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Number(t.amount || 0));
+  Object.entries(byCat).forEach(([cat,val]) => {
+    const plannedCat = data.plans.filter(p => String(p.name || '').toLowerCase().includes(String(cat).toLowerCase())).reduce((a,p)=>a+Number(p.amount||0),0);
+    if (plannedCat > 0 && val > plannedCat) alerts.push(['amber','🍔','Category Overspending',`${cat} spending is above the planned amount.`,val-plannedCat]);
+  });
+  if (!alerts.length) alerts.push(['green','✓','All Clear','No current financial alerts based on the data available.',0]);
+
+  $('smartAlertCount').textContent = alerts.length;
+  $('smartAlerts').innerHTML = alerts.map(a => `<div class="smart-alert ${a[0]}"><span class="icon">${a[1]}</span><div><b>${a[2]}</b><div class="mini" style="margin-top:3px">${esc(a[3])}</div></div>${a[4] > 0 ? `<span class="amount">${money(a[4])}</span>` : ''}</div>`).join('');
+}
+
+function renderDashboard(){
+  renderFinancialHealth();
+  renderSmartAlerts();
+  const budget = Number(data.settings.budget || 0);
+  const starting = monthlyStartingAmount();
+  const spent = monthExpenses();
+  const remaining = starting - spent;
+  const pct = budget > 0 ? Math.min(100, spent / budget * 100) : 0;
+
+  $('monthlyStartAmount').textContent = money(starting);
+  const available = availableMoney();
+  $('remainingAmount').textContent = money(available);
+  $('remainingAmount').style.color = available < 0 ? 'var(--red)' : 'inherit';
+
+  $('currentMonthLabel').textContent = new Date().toLocaleString('en-IN', {month:'long', year:'numeric'});
+  $('safeSpend').textContent = money(safeSpend());
+  $('safeSub').textContent = `balance ${money(balance())} • buffer ${money(data.settings.buffer)}`;
+  $('monthSpend').textContent = money(spent);
+  $('budgetSub').textContent = `budget ${money(budget)}`;
+  $('savedAmount').textContent = money(sharedSavingsAmount());
+  $('upcomingAmount').textContent = money(recurring30() + planned30());
+  $('spendPace').textContent = pct > 90 ? 'Risk' : pct > 75 ? 'Attention' : 'On track';
+  $('spendPace').className = 'pill ' + (pct > 90 ? 'red' : pct > 75 ? 'amber' : 'green');
+  $('budgetText').textContent = `${money(spent)} / ${money(budget)}`;
+  $('budgetPct').textContent = Math.round(pct) + '%';
+  $('budgetBar').style.width = pct + '%';
+  $('budgetWarning').textContent =
+    pct > 100 ? 'You have exceeded the monthly budget.' :
+    pct > 85 ? 'Spending is approaching the monthly budget.' :
+    'You are currently within your monthly spending plan.';
+
+  const scoped = scopeCommitments();
+  const upcoming = [
+    ...upcomingWithin30(scoped.recurring).map(x => ({...x, kind:'Recurring'})),
+    ...upcomingWithin30(scoped.plans).map(x => ({...x, kind:'Planned'}))
+  ].sort((a,b) => new Date(a.projectedDate || a.date) - new Date(b.projectedDate || b.date)).slice(0,6);
+
+  $('upcomingList').innerHTML = upcoming.length
+    ? upcoming.map(x => {
+        const displayDate = x.projectedDate || x.date;
+        return `<div class="item row"><div><div class="title">${esc(x.name)}</div><div class="meta">${x.kind} • ${esc(displayDate)}</div></div><b>${money(x.amount)}</b></div>`;
+      }).join('')
+    : '<div class="empty">No commitments in the next 30 days.</div>';
+
+  const vals = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    const v = data.transactions
+      .filter(t => t.type === 'expense' && t.date === key)
+      .reduce((a,t) => a + Number(t.amount || 0), 0);
+    vals.push({d:key,v});
+  }
+  const max = Math.max(1, ...vals.map(x => x.v));
+  $('chart').innerHTML = vals.map(x =>
+    `<div class="barwrap"><b>${x.v ? money(x.v) : ''}</b><div class="bar" style="height:${Math.max(4,x.v/max*88)}%"></div><small>${x.d.slice(5)}</small></div>`
+  ).join('');
+
+  const alerts = [];
+  if (pct > 90) alerts.push(['red','Monthly spending is close to or above budget.']);
+  if (recurring30() + planned30() > balance()) alerts.push(['red','Upcoming commitments exceed the current balance.']);
+  if (data.wishes.length) alerts.push(['blue',`${data.wishes.length} wishlist item(s) are waiting for an affordability check.`]);
+  if (!alerts.length) alerts.push(['green','Your current plan has no critical warnings.']);
+  $('alerts').innerHTML = alerts.map(a =>
+    `<div class="insight"><span class="pill ${a[0]}">${a[0].toUpperCase()}</span> ${esc(a[1])}</div>`
+  ).join('');
+}
+
+function renderExpenses(){
+  const rows = data.transactions.slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+  $('expenseTable').innerHTML = rows.length
+    ? rows.map(t =>
+      `<tr>
+        <td>${esc(t.date)}</td><td>${esc(t.name)}</td><td>${esc(t.cat)}</td>
+        <td><span class="pill ${t.type === 'income' ? 'green' : 'blue'}">${esc(t.type)}</span></td>
+        <td class="${t.type === 'income' ? 'positive' : 'negative'}">${t.type === 'income' ? '+' : '-'}${money(t.amount)}</td>
+        <td><button class="btn small danger js-remove" data-collection="transactions" data-id="${t.id}" type="button">Delete</button></td>
+      </tr>`
+    ).join('')
+    : '<tr><td colspan="6" class="empty">No transactions.</td></tr>';
+}
+
+function renderPlans(){
+  const scoped = scopeCommitments();
+  $('recurringList').innerHTML = scoped.recurring.length
+    ? scoped.recurring.map(x =>
+      `<div class="item row"><div><div class="title">${esc(x.name)}</div><div class="meta">${esc(x.freq)} • next ${esc(x.date)}</div></div>
+       <div><b>${money(x.amount)}</b> <button type="button" class="btn small danger js-remove" data-collection="recurring" data-id="${x.id}">×</button></div></div>`
+    ).join('')
+    : '<div class="empty">No recurring expenses.</div>';
+
+  $('monthlyStarting').value = monthlyStartingAmount();
+  $('saveReserve').value = sharedSavingsAmount();
+  $('buffer').value = Number(data.settings.buffer || 0);
+  $('budget').value = Number(data.settings.budget || 0);
+}
+
+function renderPlansPage(){
+  const plans = scopeCommitments().plans.slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+  $('plannedList').innerHTML = plans.length
+    ? plans.map(x =>
+      `<div class="item row"><div><div class="title">${esc(x.name)} <span class="pill ${x.priority === 'Essential' ? 'red' : x.priority === 'Important' ? 'amber' : 'blue'}">${esc(x.priority)}</span></div><div class="meta">${esc(x.date)}</div></div>
+       <div><b>${money(x.amount)}</b> <button type="button" class="btn small danger js-remove" data-collection="plans" data-id="${x.id}">×</button></div></div>`
+    ).join('')
+    : '<div class="empty">No future expenses.</div>';
+}
+
+function calculateGoalAllocations(){
+  const pool=Math.max(0,Number(sharedSavingsAmount())||0);
+  const rank={High:0,Medium:1,Low:2};
+  const allocations=new Map();
+  let lockedTotal=0;
+  let stateChanged=false;
+
+  // Completed goals are permanently locked. Their saved amount is never
+  // considered available for any active goal. Existing goals that already
+  // have current >= target are frozen immediately as part of the same rule.
+  data.goals.forEach(goal=>{
+    const target=Math.max(0,Number(goal.target)||0);
+    const current=Math.max(0,Number(goal.current)||0);
+    if(goal.completed || goal.frozen || (target>0 && current>=target)){
+      const locked=Math.min(target, Math.max(0,Number(goal.lockedSavings)||current));
+      if(!goal.completed || !goal.frozen || Number(goal.lockedSavings)!==locked || current!==locked){
+        stateChanged=true;
+      }
+      goal.completed=true;
+      goal.frozen=true;
+      goal.lockedSavings=locked;
+      goal.current=locked;
+      lockedTotal+=locked;
+    }
+  });
+
+  let remainingPool=Math.max(0,pool-lockedTotal);
+  const indexed=data.goals.map((goal,index)=>({goal,index}));
+  indexed.sort((a,b)=>{
+    const priorityDiff=(rank[a.goal.priority]??1)-(rank[b.goal.priority]??1);
+    if(priorityDiff!==0) return priorityDiff;
+    const createdA=Number(a.goal.createdAt)||Number(a.goal.id)||a.index;
+    const createdB=Number(b.goal.createdAt)||Number(b.goal.id)||b.index;
+    return createdA-createdB || a.index-b.index;
+  });
+
+  indexed.forEach(({goal})=>{
+    const target=Math.max(0,Number(goal.target)||0);
+
+    if(goal.completed || goal.frozen){
+      const saved=Math.min(target,Math.max(0,Number(goal.lockedSavings)||Number(goal.current)||0));
+      allocations.set(goal.id,{base:saved,allocated:0,saved,remaining:Math.max(0,target-saved),completed:true,frozen:true});
+      return;
+    }
+
+    const base=Math.max(0,Number(goal.current)||0);
+    const gap=Math.max(0,target-base);
+    const allocated=Math.min(remainingPool,gap);
+    const saved=Math.min(target,base+allocated);
+    remainingPool=Math.max(0,remainingPool-allocated);
+    const completed=saved>=target && target>0;
+
+    if(completed){
+      // Lock the completion permanently. The completed amount remains part
+      // of the shared savings balance but becomes unavailable to later goals.
+      goal.completed=true;
+      goal.frozen=true;
+      goal.lockedSavings=target;
+      goal.current=target;
+      stateChanged=true;
+    }
+
+    allocations.set(goal.id,{base,allocated,saved,remaining:Math.max(0,target-saved),completed,frozen:false});
+  });
+
+  if(stateChanged) persist();
+  return {pool,lockedTotal,remainingPool,allocations};
+}
+
+function renderGoals(){
+  const {allocations}=calculateGoalAllocations();
+  $('goalList').innerHTML = data.goals.length
+    ? data.goals.map(x => {
+      const target=Math.max(0,Number(x.target)||0);
+      const a=allocations.get(x.id) || {saved:Math.max(0,Number(x.current)||0),remaining:Math.max(0,target-(Number(x.current)||0)),completed:Boolean(x.completed||x.frozen)};
+      const saved=Math.min(target,Math.max(0,Number(a.saved)||0));
+      const p=target>0 ? Math.min(100,saved/target*100) : 0;
+      const completed=Boolean(x.completed || x.frozen || p>=100);
+      const priority=x.priority||'Medium';
+      const priorityClass=priority==='High'?'red':priority==='Low'?'green':'amber';
+      const actions=completed ? '' : `<button type="button" class="btn small js-edit-goal" data-id="${x.id}">Edit</button><button type="button" class="btn small danger js-remove" data-collection="goals" data-id="${x.id}">Delete</button>`;
+      return `<div class="item">
+        <div class="row"><div><div class="title">🎯 ${esc(x.name)}</div><div class="meta">Target ${esc(x.date)} • <span class="pill ${priorityClass}">${priority==='High'?'🔴 High':priority==='Low'?'🟢 Low':'🟡 Medium'}</span></div></div><b>${money(saved)} / ${money(target)}</b></div>
+        <div class="progress" style="margin-top:10px"><i style="width:${p}%"></i></div>
+        <div class="row meta" style="margin-top:7px"><span>Target: ${money(target)} • Saved: ${money(saved)} • Remaining: ${money(Math.max(0,target-saved))} • ${p.toFixed(2)}% • ${completed?'Completed 🎉':'In Progress'}</span>
+        <div class="actions">${actions}</div></div>
+      </div>`;
+    }).join('')
+    : '<div class="empty">No goals yet.</div>';
+}
+
+function renderWishlist(){
+  $('wishList').innerHTML = data.wishes.length
+    ? data.wishes.map(x =>
+      `<div class="item row"><div><div class="title">🛍 ${esc(x.name)}</div><div class="meta">${esc(x.priority)} priority</div></div>
+       <div style="text-align:right"><b>${money(x.price)}</b><br>
+       <button type="button" class="btn small js-simulate" data-price="${x.price}">Simulate</button>
+       <button type="button" class="btn small danger js-remove" data-collection="wishes" data-id="${x.id}">×</button></div></div>`
+    ).join('')
+    : '<div class="empty">Your wishlist is empty.</div>';
+}
+
+function simulatorCurrentSavings(){
+  return sharedSavingsAmount();
+}
+function recentMonthlyExpenseAverage(){
+  const now = new Date();
+  const vals=[];
+  for(let i=0;i<3;i++){
+    const d=new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const total=data.transactions.filter(t=>t.type==='expense' && String(t.date||'').startsWith(key)).reduce((a,t)=>a+Number(t.amount||0),0);
+    if(total>0 || i===0) vals.push(total);
+  }
+  return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+}
+function forecastCommitmentForMonth(monthIndex){
+  const base=new Date();
+  const target=new Date(base.getFullYear(),base.getMonth()+monthIndex+1,1);
+  const end=new Date(target.getFullYear(),target.getMonth()+1,0);
+  const all=[...scopeCommitments().plans,...scopeCommitments().recurring];
+  return all.reduce((sum,item)=>{
+    if(!item || !item.date) return sum;
+    const first=new Date(`${item.date}T00:00:00`); if(Number.isNaN(first.getTime())) return sum;
+    const freq=String(item.freq||'').toLowerCase();
+    if(!freq || freq==='one-time') return first>=target && first<=end ? sum+Number(item.amount||0) : sum;
+    let occ=new Date(first), guard=0;
+    while(occ<target && guard++<500){
+      if(freq.includes('daily')) occ.setDate(occ.getDate()+1); else if(freq.includes('weekly')) occ.setDate(occ.getDate()+7); else if(freq.includes('biweekly')) occ.setDate(occ.getDate()+14); else if(freq.includes('year')) occ.setFullYear(occ.getFullYear()+1); else occ.setMonth(occ.getMonth()+1);
+    }
+    while(occ<=end && guard++<700){
+      if(occ>=target) sum+=Number(item.amount||0);
+      if(freq.includes('daily')) occ.setDate(occ.getDate()+1); else if(freq.includes('weekly')) occ.setDate(occ.getDate()+7); else if(freq.includes('biweekly')) occ.setDate(occ.getDate()+14); else if(freq.includes('year')) occ.setFullYear(occ.getFullYear()+1); else occ.setMonth(occ.getMonth()+1);
+    }
+    return sum;
+  },0);
+}
+function renderSimulator(){
+  const months=Number($('simMonths')?.value||3);
+  const current=simulatorCurrentSavings();
+  const avgExpense=recentMonthlyExpenseAverage();
+  const plannedMonthly=Math.max(0,monthlyStartingAmount()-avgExpense);
+  const reserved=sharedSavingsAmount();
+  const goalGap=data.goals.reduce((a,g)=>a+Math.max(0,(Number(g.target)||0)-(Number(g.current)||0)),0);
+  const expected=Math.max(0, Math.min(plannedMonthly, Math.max(0, plannedMonthly-reserved*0.25)));
+  const points=[]; let savings=current; let impact=0;
+  for(let i=0;i<months;i++){
+    const commitments=forecastCommitmentForMonth(i); impact+=commitments;
+    const monthSave=Math.max(0,expected-commitments);
+    savings+=monthSave;
+    points.push({label:`M${i+1}`,value:savings,commitments});
+  }
+  $('simCurrentSavings').textContent=money(current);
+  $('simMonthlySavings').textContent=money(expected);
+  $('simFutureSavings').textContent=money(savings);
+  $('simUpcomingImpact').textContent=money(impact);
+  $('simForecastLabel').textContent=`${months} months`;
+  const targetText=goalGap>0 ? ` Your remaining savings-goal gap is ${money(goalGap)}.` : ' Your tracked savings goals are currently funded.';
+  $('simMessage').innerHTML = `<b>${savings>=current ? 'Projected savings increase' : 'Projected savings are under pressure'}.</b><p style="margin:7px 0">Based on recent expenses, your current plan and upcoming commitments, savings are projected to reach <b>${money(savings)}</b> after ${months} months.${targetText}</p>`;
+  const max=Math.max(...points.map(p=>p.value),current,1);
+  $('simChart').innerHTML=points.map(p=>`<div class="sim-barwrap"><b>${money(p.value)}</b><div class="sim-bar" style="height:${Math.max(4,p.value/max*100)}%" title="${money(p.value)}"></div><small>${p.label}</small></div>`).join('');
+}
+function impulseRisk(){
+  const amount=Math.max(0,Number($('impAmount').value)||0);
+  const cat=$('impCategory').value, need=$('impNeed').value, planned=$('impPlanned').value;
+  const safe=safeSpend(), budget=Number(data.settings.budget||monthlyStartingAmount()), recent=monthExpenses();
+  const optional=monthTx().filter(t=>t.type==='expense' && ['Shopping','Entertainment','Food','Other'].includes(String(t.cat))).reduce((a,t)=>a+Number(t.amount||0),0);
+  const goalPressure=data.goals.some(g=>Number(g.target||0)>Number(g.current||0));
+  let score=0, reasons=[];
+  if(need==='Want'){score+=30; reasons.push('It is marked as a Want.');}
+  if(planned==='Unplanned'){score+=25; reasons.push('The purchase is unplanned.');}
+  if(amount>safe){score+=35; reasons.push(`It is above your safe-to-spend amount of ${money(safe)}.`);} else if(safe>0 && amount>safe*.5){score+=15; reasons.push(`It would use more than half of your safe-to-spend amount (${money(safe)}).`);}
+  if(budget>0 && amount>budget*.1){score+=10; reasons.push('The amount is relatively large compared with your monthly budget.');}
+  if(budget>0 && recent>budget*.75){score+=15; reasons.push(`You have already used ${Math.round(recent/budget*100)}% of this month’s budget.`);}
+  if(optional>budget*.25){score+=10; reasons.push(`Optional spending is already ${money(optional)} this month.`);}
+  if(goalPressure && amount>Math.max(1000,expectedGoalContribution())){score+=10; reasons.push('You have an active savings goal, so this purchase could slow progress.');}
+  if(amount<=0){return {level:'medium',score:0,reasons:['Enter a purchase amount to evaluate the risk.']};}
+  const level=score>=55?'high':score>=30?'medium':'low';
+  return {level,score,reasons};
+}
+function expectedGoalContribution(){
+  const gaps=data.goals.map(g=>Math.max(0,(Number(g.target)||0)-(Number(g.current)||0))).filter(Boolean);
+  return gaps.length ? Math.min(...gaps) : 0;
+}
+function renderImpulse(){
+  const r=impulseRisk(); const amount=Math.max(0,Number($('impAmount').value)||0); const safe=safeSpend();
+  const labels={low:['🟢','Low Risk – Looks reasonable'],medium:['🟡','Medium Risk – Consider waiting'],high:['🔴','High Risk – Possible impulse purchase, wait 24 hours']};
+  const [icon,label]=labels[r.level];
+  $('impResult').innerHTML=`<div class="risk-result ${r.level}"><strong>${icon} ${label}</strong><div class="risk-reason">${r.reasons.join(' ')}</div>${amount?`<div class="mini" style="margin-top:9px">Purchase: ${money(amount)} • Safe-to-spend: ${money(safe)}</div>`:''}</div>`;
+  const budget=Number(data.settings.budget||monthlyStartingAmount()); const recent=monthExpenses();
+  const optional=monthTx().filter(t=>t.type==='expense' && ['Shopping','Entertainment','Food','Other'].includes(String(t.cat))).reduce((a,t)=>a+Number(t.amount||0),0);
+  $('impFactors').innerHTML=[
+    ['Safe-to-spend',money(safe)],['Monthly budget',money(budget)],['Recent spending',money(recent)],['Optional spending',money(optional)],['Savings-goal pressure',data.goals.some(g=>Number(g.target||0)>Number(g.current||0))?'Active goal':'No active gap']
+  ].map(x=>`<div class="item row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+}
+
+function currentSavingsTotal(){
+  // Single source of truth for savings across dashboard, affordability,
+  // financial health, simulator, and the savings challenge.
+  return sharedSavingsAmount();
+}
+function renderSavingsChallenge(){
+  const c=data.savingsChallenge || {};
+  const target=Math.max(0,Number(c.target)||0);
+  const period=Math.max(0,Number(c.period)||0);
+  const unit=c.unit==='weeks'?'weeks':'days';
+  const current=currentSavingsTotal();
+  const start=Math.max(0,Number(c.startSavings)||0);
+  // Challenge saved amount is the cumulative amount explicitly added through
+  // + Add Savings. It is tracking data, not another cash balance.
+  const saved=Math.max(0,Number(c.challengeAddedSavings ?? c.challengeSavedAmount)||0);
+  const remaining=Math.max(0,target-saved);
+  const pct=target>0 ? Math.min(100,saved/target*100):0;
+  const days=unit==='weeks'?period*7:period;
+  const daily=days>0?target/days:0;
+  const weekly=period>0 ? target/(unit==='weeks'?period:period/7):0;
+  $('challengeTargetView').textContent=money(target); $('challengeSavedView').textContent=money(saved);
+  $('challengeRemainingView').textContent=money(remaining); $('challengePctView').textContent=pct.toFixed(2)+'%';
+  $('challengeDailyView').textContent=money(daily); $('challengeWeeklyView').textContent=money(weekly);
+  $('challengeStartSavingsView').textContent=money(start); $('challengeCurrentSavingsView').textContent=money(current);
+  $('challengeBar').style.width=pct+'%';
+  $('challengeProgressText').textContent=target?`${money(saved)} saved of ${money(target)} • ${pct.toFixed(2)}% complete`:'Enter a target and duration to begin.';
+  $('challengeMessage').innerHTML=!target?'Set a target to start your challenge.':pct>=100?'<b>Challenge Completed 🎉</b><p style="margin:7px 0">You have reached your savings target.</p>':c.startedAt?`<b>Keep going.</b><p style="margin:7px 0">You need ${money(remaining)} more. Your required pace is ${money(daily)} per day or ${money(weekly)} per week.</p>`:'Start the challenge to begin tracking progress.';
+  // Never overwrite a challenge value while the user is actively editing it.
+  // This keeps backspace, typing, paste, and mobile keyboard editing natural.
+  const targetInput=$('challengeTarget');
+  const periodInput=$('challengePeriod');
+  if(document.activeElement!==targetInput) targetInput.value=target?String(target):'';
+  if(document.activeElement!==periodInput) periodInput.value=period?String(period):'';
+  $('challengeUnit').value=unit;
+}
+function startSavingsChallenge(){
+  const target=Number($('challengeTarget').value), period=Number($('challengePeriod').value), unit=$('challengeUnit').value;
+  if(!Number.isFinite(target)||target<=0||!Number.isFinite(period)||period<=0){toast('Enter a valid savings target and duration');return;}
+  const old=data.savingsChallenge || {};
+  data.savingsChallenge={
+    target,
+    period,
+    unit,
+    startSavings:old.startedAt ? Math.max(0,Number(old.startSavings)||currentSavingsTotal()) : currentSavingsTotal(),
+    startedAt:old.startedAt||today(),
+    challengeSavedAmount:old.startedAt ? Math.max(0,Number(old.challengeSavedAmount)||0) : 0,
+    challengeAddedSavings:old.startedAt ? Math.max(0,Number(old.challengeAddedSavings ?? old.challengeSavedAmount)||0) : 0
+  };
+  persist(); renderAll(); $('challengeStatus').textContent='Challenge saved ✓'; $('challengeStatus').style.color='var(--green)'; toast('Savings challenge updated ✓');
+}
+function openChallengeSavingsDialog(){
+  const c=data.savingsChallenge || {};
+  const target=Math.max(0,Number(c.target)||0);
+  if(!target || !c.startedAt){
+    toast('Start the savings challenge first');
+    return;
+  }
+  const modal=$('challengeSavingsModal');
+  const input=$('challengeSavingsInput');
+  const error=$('challengeSavingsError');
+  if(!modal || !input) return;
+  input.value='';
+  if(error) error.textContent='';
+  modal.classList.add('open');
+  window.setTimeout(()=>input.focus(),0);
+}
+
+function closeChallengeSavingsDialog(){
+  const modal=$('challengeSavingsModal');
+  if(modal) modal.classList.remove('open');
+}
+
+function confirmChallengeSavings(){
+  const c=data.savingsChallenge || {};
+  const target=Math.max(0,Number(c.target)||0);
+  if(!target || !c.startedAt){
+    closeChallengeSavingsDialog();
+    toast('Start the savings challenge first');
+    return;
+  }
+  const input=$('challengeSavingsInput');
+  const error=$('challengeSavingsError');
+  const raw=String(input?.value || '').trim();
+  const amount=Number(raw);
+  if(raw==='' || !Number.isFinite(amount) || amount<=0){
+    if(error) error.textContent='Enter a positive amount.';
+    if(input){ input.focus(); input.select(); }
+    return;
+  }
+  // Add the amount once to the shared savings balance and once to the
+  // challenge tracker. The tracker is progress data, not a second cash balance.
+  data.settings.reserve = sharedSavingsAmount() + amount;
+  const updatedChallengeSaved = Math.max(0,Number(c.challengeAddedSavings ?? c.challengeSavedAmount)||0) + amount;
+  c.challengeAddedSavings = updatedChallengeSaved;
+  c.challengeSavedAmount = updatedChallengeSaved;
+  data.savingsChallenge=c;
+  const saved = persist();
+  closeChallengeSavingsDialog();
+  renderAll();
+  toast(saved ? `Added ${money(amount)} to savings ✓` : `Added ${money(amount)} for this session ✓`);
+}
+
+function addSavingsToChallenge(){
+  // Kept as the single public action for the + Add Savings button.
+  openChallengeSavingsDialog();
+}
+function monthKeyOffset(offset){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+offset); return d.toISOString().slice(0,7); }
+function monthLabel(key){ const [y,m]=key.split('-').map(Number); return new Date(y,m-1,1).toLocaleString('en-IN',{month:'short'}); }
+function monthExpensesByCategory(key){
+  const cats={}; let total=0;
+  data.transactions.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(key)).forEach(t=>{const v=Number(t.amount||0); const cat=t.cat||'Other'; cats[cat]=(cats[cat]||0)+v; total+=v;});
+  return {cats,total};
+}
+function renderPatternAnalyzer(){
+  const curKey=monthKeyOffset(0), prevKey=monthKeyOffset(-1);
+  const cur=monthExpensesByCategory(curKey), prev=monthExpensesByCategory(prevKey);
+  const entries=Object.entries(cur.cats).sort((a,b)=>b[1]-a[1]);
+  const highest=entries[0]?.[0]||'No spending yet';
+  const freq={}; data.transactions.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(curKey)).forEach(t=>{freq[t.cat||'Other']=(freq[t.cat||'Other']||0)+1;});
+  const frequent=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0]?.[0]||'No spending yet';
+  const optionalCats=['Shopping','Entertainment','Food','Other'];
+  const optionalCur=Object.entries(cur.cats).filter(([k])=>optionalCats.includes(k)).reduce((a,[,v])=>a+v,0);
+  const optionalPrev=Object.entries(prev.cats).filter(([k])=>optionalCats.includes(k)).reduce((a,[,v])=>a+v,0);
+  const change=cur.total-prev.total, changePct=prev.total?change/prev.total*100:null;
+  const unusual=entries.find(([cat,val])=>val>Math.max(2000,cur.total*0.4));
+  $('patternStats').innerHTML=[
+    ['Highest spending category',highest, highest==='No spending yet'?'':'Most money this month'],
+    ['Most frequent category',frequent, frequent==='No spending yet'?'':'Most transaction entries this month'],
+    ['Optional / discretionary spending',money(optionalCur), optionalCur>=optionalPrev?'Compared with '+money(optionalPrev)+' last month':'Lower than last month'],
+    ['Total spending change',`${change>=0?'+':''}${money(change)}`,changePct===null?'No previous-month data':`${changePct>=0?'+':''}${Math.round(changePct)}% vs previous month`],
+    ['Unusual / high spending',unusual?`${unusual[0]} • ${money(unusual[1])}`:'No unusually large category',unusual?'A large share of this month’s spending':'No single category dominates']
+  ].map(x=>`<div class="pattern-stat"><div class="row"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div><div class="mini" style="margin-top:5px">${esc(x[2])}</div></div>`).join('');
+  const cats=Array.from(new Set([...Object.keys(cur.cats),...Object.keys(prev.cats)])).map(k=>({k,cur:cur.cats[k]||0,prev:prev.cats[k]||0})).sort((a,b)=>b.cur-a.cur).slice(0,8);
+  const max=Math.max(1,...cats.map(x=>Math.max(x.cur,x.prev)));
+  $('patternChart').innerHTML=cats.length?cats.map(x=>`<div class="pattern-barwrap"><b>${money(x.cur)}</b><div class="pattern-bar" style="height:${Math.max(4,x.cur/max*100)}%" title="${esc(x.k)}: ${money(x.cur)}"></div><small>${esc(x.k)}</small></div>`).join(''):'<div class="empty">Add expenses to see patterns.</div>';
+  const suggestions=[];
+  if(highest!=='No spending yet') suggestions.push(`You spent the most on <b>${esc(highest)}</b>.`);
+  if(cur.cats.Food>=(prev.cats.Food||0)*1.15 && cur.cats.Food>0) suggestions.push('Food spending increased this month.');
+  if(optionalCur>optionalPrev && optionalCur>0) suggestions.push('Your optional spending is higher than last month.');
+  if(change>0 && prev.total>0) suggestions.push(`Total expenses increased by <b>${Math.round(changePct)}%</b> compared with last month.`);
+  if(unusual) suggestions.push(`Your <b>${esc(unusual[0])}</b> spending is unusually high relative to the rest of this month.`);
+  if(!suggestions.length) suggestions.push('No major spending pattern changes detected yet. Keep recording expenses to improve the analysis.');
+  $('patternSuggestions').innerHTML=suggestions.map(x=>`<div class="insight">${x}</div>`).join('');
+}
+
+function renderInsights(){
+  const ex = monthTx().filter(t => t.type === 'expense');
+  const total = ex.reduce((a,t) => a + Number(t.amount || 0), 0);
+  const cats = {};
+  ex.forEach(t => cats[t.cat] = (cats[t.cat] || 0) + Number(t.amount || 0));
+
+  $('categoryInsights').innerHTML = Object.entries(cats).sort((a,b) => b[1] - a[1]).map(([k,v]) =>
+    `<div style="margin:12px 0"><div class="row"><span>${esc(k)}</span><b>${money(v)}</b></div><div class="progress" style="margin-top:6px"><i style="width:${total ? v/total*100 : 0}%"></i></div></div>`
+  ).join('') || '<div class="empty">Add expenses to see behavior.</div>';
+
+  $('discipline').innerHTML =
+    `<div class="insight">Tracked transactions: <b>${data.transactions.length}</b></div>
+     <div class="insight">Savings reserved: <b>${money(sharedSavingsAmount())}</b> this month.</div>
+     <div class="insight">Upcoming commitments: <b>${money(recurring30()+planned30())}</b> in 30 days.</div>`;
+
+  const arr = [];
+  if (total) {
+    const largest = Object.entries(cats).sort((a,b) => b[1] - a[1])[0][0];
+    arr.push(`Your largest category this month is <b>${esc(largest)}</b>.`);
+  }
+  arr.push(`You have <b>${money(remainingThisMonth())}</b> remaining from this month's starting amount after recorded expenses.`);
+  arr.push(data.wishes.length
+    ? `You have <b>${data.wishes.length}</b> wishlist item(s); use the simulator before moving them into your plan.`
+    : 'Your wishlist is currently empty.');
+  $('smartInsights').innerHTML = arr.map(x => `<div class="insight">${x}</div>`).join('');
+}
+
+function lifestyleRecommendation(){
+  const type = data.settings.lifestyle || '';
+  const recs = {
+    'Student': {amount:15000,reserve:3000,buffer:2000,text:'Student profile: consider a lean monthly base with room for education, food, transport, and a small emergency buffer.'},
+    'Homemaker': {amount:30000,reserve:5000,buffer:4000,text:'Homemaker profile: consider allowing more room for household essentials, family needs, and a protected buffer.'},
+    'Employee': {amount:40000,reserve:8000,buffer:5000,text:'Employee profile: consider separating regular living costs, savings, and a protected buffer.'},
+    'Bachelor': {amount:30000,reserve:6000,buffer:4000,text:'Bachelor profile: consider a flexible personal budget with a protected amount for bills and unexpected costs.'},
+    'Freelancer': {amount:30000,reserve:9000,buffer:7000,text:'Freelancer profile: because income can vary, consider a larger protected buffer and stronger reserve.'},
+    'Business Owner': {amount:50000,reserve:10000,buffer:10000,text:'Business Owner profile: consider keeping a larger personal buffer because cash flow may vary.'},
+    'Other': {amount:25000,reserve:5000,buffer:3000,text:'Other profile: start with a neutral suggestion, then customize every value manually.'}
+  };
+  return recs[type] || {amount:25000,reserve:5000,buffer:3000,text:'Select a lifestyle category to see a starting suggestion. You can customize every value manually.'};
+}
+
+function renderProfile(){
+  const type = selectedLifestyle || '';
+  document.querySelectorAll('.profile-option').forEach(btn => {
+    const isSelected = btn.dataset.lifestyle === type;
+    btn.classList.toggle('selected', isSelected);
+    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  });
+  $('profileLifestyle').textContent = type || 'Not selected';
+
+  // Show the recommendation for the currently selected option, even before saving.
+  const recommendationType = data.settings.lifestyle;
+  if (type !== recommendationType) {
+    data.settings.lifestyle = type;
+  }
+  const r = lifestyleRecommendation();
+  data.settings.lifestyle = recommendationType;
+  $('profileRecommendation').innerHTML = `<b>${type ? esc(type) + ' starting suggestion' : 'Choose your lifestyle'}</b><p style="margin:7px 0">${r.text}</p><div class="row"><span>Suggested monthly starting amount</span><b>${money(r.amount)}</b></div><div class="row" style="margin-top:6px"><span>Suggested savings reservation</span><b>${money(r.reserve)}</b></div><div class="row" style="margin-top:6px"><span>Suggested protected amount</span><b>${money(r.buffer)}</b></div>${type ? '<button type="button" id="applyProfileSuggestion" class="btn primary" style="margin-top:12px">Apply suggestion to monthly plan</button>' : ''}`;
+  const apply = $('applyProfileSuggestion');
+  if (apply) apply.addEventListener('click', () => {
+    data.settings.monthlyStarting = r.amount; data.settings.budget = r.amount; data.settings.reserve = r.reserve; data.settings.buffer = r.buffer;
+    persist(); renderAll(); toast('Suggested plan applied ✓ — you can edit it manually anytime');
+  });
+}
+
+function saveProfile(){
+  if (!selectedLifestyle) { toast('Select a lifestyle category first'); return; }
+
+  data.settings.lifestyle = selectedLifestyle;
+  // If this is the first profile being created, attach any legacy/unassigned
+  // commitments to it so existing data stays with the user's first profile.
+  data.recurring = data.recurring.map(x => ({...x, profile: (x.profile || UNASSIGNED_PROFILE) === UNASSIGNED_PROFILE ? selectedLifestyle : (x.profile || UNASSIGNED_PROFILE)}));
+  data.plans = data.plans.map(x => ({...x, profile: (x.profile || UNASSIGNED_PROFILE) === UNASSIGNED_PROFILE ? selectedLifestyle : (x.profile || UNASSIGNED_PROFILE)}));
+  const saved = persist();
+  renderProfile();
+  $('profileStatus').textContent = 'Saved ✓';
+  $('profileStatus').style.color = 'var(--green)';
+  toast('Profile saved ✓ — commitments are now scoped to this profile');
+}
+
+function renderAll(){
+  renderDashboard();
+  renderDashboardProfile();
+  renderAffordability();
+  renderSimulator();
+  renderImpulse();
+  renderSavingsChallenge();
+  renderPatternAnalyzer();
+  renderProfile();
+  renderExpenses();
+  renderPlans();
+  renderPlansPage();
+  renderGoals();
+  renderWishlist();
+  renderInsights();
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'spendwise-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Backup exported ✓');
+}
+
+function importData(event){
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      if (!imported || !imported.settings) throw new Error('Invalid backup');
+      data = imported;
+      data.settings = data.settings || {};
+      if (data.settings.monthlyStarting === undefined) data.settings.monthlyStarting = Number(data.settings.budget) || 0;
+      if (data.settings.budget === undefined) data.settings.budget = data.settings.monthlyStarting;
+      data.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+      data.recurring = Array.isArray(data.recurring) ? data.recurring : [];
+      data.plans = Array.isArray(data.plans) ? data.plans : [];
+      data.goals = Array.isArray(data.goals) ? data.goals : [];
+      data.wishes = Array.isArray(data.wishes) ? data.wishes : [];
+      if (!data.savingsChallenge) data.savingsChallenge = {target:0, period:0, unit:'days', startSavings:0, startedAt:null};
+      migrateLegacyChallengeSavings();
+      ensureCommitmentProfiles();
+      save('Backup imported ✓');
+    } catch(e) {
+      toast('Invalid JSON backup');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function resetData(){
+  if (!confirm('Delete all saved data and restore the demo?')) return;
+  data = cloneSeed();
+  ensureCommitmentProfiles();
+  save('Demo data restored ✓');
+}
+
+function bindEvents(){
+  const checkAffordBtn = $('checkAffordBtn');
+  if (checkAffordBtn) checkAffordBtn.addEventListener('click', checkAffordability);
+
+  const affAmount = $('mAffAmount');
+  if (affAmount) affAmount.addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkAffordability();
+  });
+
+  // Navigation
+  document.querySelectorAll('.nav button').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.nav button').forEach(x => x.classList.remove('active'));
+      button.classList.add('active');
+      document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+      const page = $(button.dataset.page);
+      if (page) page.classList.add('active');
+
+      const titles = {
+        dashboard:['Financial Dashboard','A clear view of what you can safely spend.'],
+        expenses:['Expenses & Income','Track every transaction.'],
+        plans:['Recurring & Savings Plans','Protect future commitments first.'],
+        calendar:['Future Expense Planner','Plan purchases before they arrive.'],
+        goals:['Savings Goals','Build toward what matters.'],
+        wishlist:['Wishlist','Keep wants visible without losing control.'],
+        afford:['Purchase Decision','Check affordability and simulate scenarios.'],
+        simulator:['Future Financial Simulator','Project savings and check purchase impulse risk using your real data.'],
+        challenge:['Savings Challenge','Set a savings target and track real progress automatically.'],
+        patterns:['Expense Pattern Analyzer','Identify spending categories, trends, and unusual expenses.'],
+        insights:['Spending Insights','Understand your behavior from your own data.'],
+        profile:['Profile Setup','Choose a lifestyle category to personalize suggestions without locking your choices.'],
+        settings:['Settings','Your data stays in this browser.']
+      };
+      const title = titles[button.dataset.page];
+      if (title) {
+        $('pageTitle').textContent = title[0];
+        $('pageSub').textContent = title[1];
+      }
+    });
+  });
+
+  // Top buttons
+  const topExpense = document.querySelector('.top .actions .btn:not(.primary)');
+  if (topExpense) topExpense.addEventListener('click', () => openModal('expenseModal'));
+  const topAfford = document.querySelector('.top .actions .btn.primary');
+  if (topAfford) topAfford.addEventListener('click', () => document.querySelector('[data-page="afford"]').click());
+
+  // Add buttons on each page
+  const expensesAdd = document.querySelector('#expenses .btn.primary');
+  if (expensesAdd) expensesAdd.addEventListener('click', () => openModal('expenseModal'));
+
+  const plansAdd = document.querySelector('#plans .card:first-child .btn.primary');
+  if (plansAdd) plansAdd.addEventListener('click', () => openModal('recurringModal'));
+
+  const calendarAdd = document.querySelector('#calendar .btn.primary');
+  if (calendarAdd) calendarAdd.addEventListener('click', () => openModal('planModal'));
+
+  const goalsAdd = document.querySelector('#goals .btn.primary');
+  if (goalsAdd) goalsAdd.addEventListener('click', () => openGoalEditor());
+  const goalModalSave = $('goalModalSave');
+  if (goalModalSave) goalModalSave.addEventListener('click', addGoal);
+
+  const wishlistAdd = document.querySelector('#wishlist .btn.primary');
+  if (wishlistAdd) wishlistAdd.addEventListener('click', () => openModal('wishModal'));
+
+  // Modal close buttons
+  document.querySelectorAll('.modal .x').forEach(button => {
+    button.addEventListener('click', () => {
+      const modal = button.closest('.modal');
+      if (modal) closeModal(modal.id);
+    });
+  });
+
+  // Modal save/check buttons by their containing modal
+  const expenseSave = document.querySelector('#expenseModal .btn.primary');
+  if (expenseSave) expenseSave.addEventListener('click', addTransaction);
+
+  const recurringSave = document.querySelector('#recurringModal .btn.primary');
+  if (recurringSave) recurringSave.addEventListener('click', addRecurring);
+
+  const planSave = document.querySelector('#planModal .btn.primary');
+  if (planSave) planSave.addEventListener('click', addPlan);
+
+  const wishSave = document.querySelector('#wishModal .btn.primary');
+  if (wishSave) wishSave.addEventListener('click', addWish);
+
+  const purchaseCheck = document.querySelector('#purchaseModal .btn.primary');
+  if (purchaseCheck) purchaseCheck.addEventListener('click', modalAfford);
+
+  // Profile setup
+  document.querySelectorAll('.profile-option').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedLifestyle = button.dataset.lifestyle;
+
+      document.querySelectorAll('.profile-option').forEach(x => {
+        const isSelected = x === button;
+        x.classList.toggle('selected', isSelected);
+        x.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+
+      $('profileLifestyle').textContent = selectedLifestyle;
+
+      // Re-render only the recommendation area without reverting the unsaved selection.
+      const type = selectedLifestyle;
+      const recs = {
+        'Student': {amount:15000,reserve:3000,buffer:2000,text:'Student profile: consider a lean monthly base with room for education, food, transport, and a small emergency buffer.'},
+        'Homemaker': {amount:30000,reserve:5000,buffer:4000,text:'Homemaker profile: consider allowing more room for household essentials, family needs, and a protected buffer.'},
+        'Employee': {amount:40000,reserve:8000,buffer:5000,text:'Employee profile: consider separating regular living costs, savings, and a protected buffer.'},
+        'Bachelor': {amount:30000,reserve:6000,buffer:4000,text:'Bachelor profile: consider a flexible personal budget with a protected amount for bills and unexpected costs.'},
+        'Freelancer': {amount:30000,reserve:9000,buffer:7000,text:'Freelancer profile: because income can vary, consider a larger protected buffer and stronger reserve.'},
+        'Business Owner': {amount:50000,reserve:10000,buffer:10000,text:'Business Owner profile: consider keeping a larger personal buffer because cash flow may vary.'},
+        'Other': {amount:25000,reserve:5000,buffer:3000,text:'Other profile: start with a neutral suggestion, then customize every value manually.'}
+      };
+      const r = recs[type];
+
+      $('profileRecommendation').innerHTML =
+        `<b>${esc(type)} starting suggestion</b>
+         <p style="margin:7px 0">${r.text}</p>
+         <div class="row"><span>Suggested monthly starting amount</span><b>${money(r.amount)}</b></div>
+         <div class="row" style="margin-top:6px"><span>Suggested savings reservation</span><b>${money(r.reserve)}</b></div>
+         <div class="row" style="margin-top:6px"><span>Suggested protected amount</span><b>${money(r.buffer)}</b></div>
+         <button type="button" id="applyProfileSuggestion" class="btn primary" style="margin-top:12px">Apply suggestion to monthly plan</button>`;
+
+      $('applyProfileSuggestion').addEventListener('click', () => {
+        data.settings.monthlyStarting = r.amount;
+        data.settings.budget = r.amount;
+        data.settings.reserve = r.reserve;
+        data.settings.buffer = r.buffer;
+        persist();
+        renderAll();
+        toast('Suggested plan applied ✓ — you can edit it manually anytime');
+      });
+    });
+  });
+  $('saveProfileBtn').addEventListener('click', saveProfile);
+
+  // Main actions
+  $('savePlanBtn').addEventListener('click', saveSettings);
+  $('monthlyStarting').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); saveSettings(); }
+  });
+
+  $('afford').querySelector('.btn.primary').addEventListener('click', checkAffordability);
+
+  const simMonths = $('simMonths');
+  if (simMonths) simMonths.addEventListener('change', renderSimulator);
+  const impCheckBtn = $('impCheckBtn');
+  if (impCheckBtn) impCheckBtn.addEventListener('click', renderImpulse);
+  ['impAmount','impCategory','impNeed','impPlanned'].forEach(id => { const el=$(id); if(el) el.addEventListener('input', renderImpulse); });
+  const challengeBtn=$('challengeStartBtn');
+  if(challengeBtn) challengeBtn.addEventListener('click', startSavingsChallenge);
+  const challengeAddBtn=$('challengeAddSavingsBtn');
+  if(challengeAddBtn) challengeAddBtn.addEventListener('click', addSavingsToChallenge);
+  const challengeSavingsConfirm=$('challengeSavingsConfirm');
+  if(challengeSavingsConfirm) challengeSavingsConfirm.addEventListener('click', confirmChallengeSavings);
+  const challengeSavingsCancel=$('challengeSavingsCancel');
+  if(challengeSavingsCancel) challengeSavingsCancel.addEventListener('click', closeChallengeSavingsDialog);
+  const challengeSavingsInput=$('challengeSavingsInput');
+  if(challengeSavingsInput) challengeSavingsInput.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();confirmChallengeSavings();}
+  });
+  const challengeSavingsModal=$('challengeSavingsModal');
+  if(challengeSavingsModal) challengeSavingsModal.addEventListener('click',e=>{
+    if(e.target===challengeSavingsModal) closeChallengeSavingsDialog();
+  });
+  const challengeTargetInput=$('challengeTarget');
+  const challengePeriodInput=$('challengePeriod');
+  const challengeNumberKeyGuard=e=>{
+    // These inputs are whole-number fields: block characters that would make
+    // editing confusing, while keeping normal cursor/backspace/delete behavior.
+    if(['e','E','+','-','.'].includes(e.key)) e.preventDefault();
+  };
+  [challengeTargetInput,challengePeriodInput].forEach(el=>{
+    if(!el) return;
+    el.addEventListener('keydown',challengeNumberKeyGuard);
+    el.addEventListener('blur',()=>{
+      // Validate only after editing finishes; never rewrite the value on each keystroke.
+      const value=String(el.value||'').trim();
+      if(value && (!/^\d+$/.test(value) || Number(value)<=0)) el.setCustomValidity('Enter a positive whole number');
+      else el.setCustomValidity('');
+    });
+  });
+  const challengeUnitInput=$('challengeUnit');
+  if(challengeUnitInput) challengeUnitInput.addEventListener('change',()=>renderSavingsChallenge());
+
+  $('importFile').addEventListener('change', importData);
+
+  const settingsButtons = $('settings').querySelectorAll('.actions .btn');
+  if (settingsButtons[0]) settingsButtons[0].addEventListener('click', exportData);
+  if (settingsButtons[1]) settingsButtons[1].addEventListener('click', () => $('importFile').click());
+  if (settingsButtons[2]) settingsButtons[2].addEventListener('click', resetData);
+
+  // Dynamic delete/simulate buttons
+  document.addEventListener('click', event => {
+    const editGoalBtn = event.target.closest('.js-edit-goal');
+    if (editGoalBtn) {
+      event.preventDefault();
+      openGoalEditor(Number(editGoalBtn.dataset.id));
+      return;
+    }
+    const removeBtn = event.target.closest('.js-remove');
+    if (removeBtn) {
+      event.preventDefault();
+      removeItem(removeBtn.dataset.collection, Number(removeBtn.dataset.id));
+      return;
+    }
+    const simBtn = event.target.closest('.js-simulate');
+    if (simBtn) {
+      event.preventDefault();
+      const nav = document.querySelector('[data-page="afford"]');
+      if (nav) nav.click();
+      $('affAmount').value = Number(simBtn.dataset.price);
+      $('affName').value = 'Wishlist purchase';
+      checkAffordability();
+    }
+  });
+
+  // Enter-to-save in the main forms
+  ['rName','rAmount','pName','pAmount','gName','gTarget','gCurrent','wName','wPrice'].forEach(id => {
+    const input = $(id);
+    if (input) input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const modal = input.closest('.modal');
+      if (!modal) return;
+      e.preventDefault();
+      const button = modal.querySelector('.btn.primary');
+      if (button) button.click();
+    });
+  });
+
+  // Close a modal by clicking its backdrop
+  document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closeModal(modal.id);
+    });
+  });
+}
+
+loadData();
+bindEvents();
+renderAll();
+</script>
+</body>
+</html>
